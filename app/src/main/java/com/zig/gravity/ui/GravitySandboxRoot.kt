@@ -104,6 +104,8 @@ import com.zig.gravity.ui.theme.ZigGravityTheme
 import com.zig.gravity.util.SandboxFormat
 import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val PREFS_NAME = "zig_gravity_sandbox"
@@ -221,6 +223,9 @@ fun GravitySandboxRoot(
         if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY) {
             val before = vm.serialize()
             try {
+                withFrameNanos { }
+                com.alijafari.red.astronomy.ui.demo.Showcase.ready = true
+                snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.playing }.first { it }
                 vm.setSpeedIndex(3)
                 if (vm.paused) vm.togglePlay()
                 kotlinx.coroutines.awaitCancellation()

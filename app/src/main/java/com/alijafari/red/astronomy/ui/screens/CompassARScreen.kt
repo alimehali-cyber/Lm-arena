@@ -1128,6 +1128,8 @@ fun CompassARScreen(
             val previous = activeExpandedPanel
             try {
                 activeExpandedPanel = ArExpandedPanel.TIME_MACHINE
+                withFrameNanos { }
+                com.alijafari.red.astronomy.ui.demo.Showcase.ready = true
                 kotlinx.coroutines.awaitCancellation()
             } finally {
                 activeExpandedPanel = previous
@@ -2921,7 +2923,7 @@ fun CompassARScreen(
         com.alijafari.red.astronomy.ui.demo.ShowcaseButton(
             target = com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME,
             isPersian = isFa,
-            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 58.dp, end = 16.dp)
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsAndCutoutPadding().padding(top = 58.dp, end = 16.dp)
         )
 
         // Layer 9: Automatic / Manual Figure-8 Sensor Calibration window. Once shown it stays open

@@ -19,9 +19,12 @@ class ShowcasePlanTest {
         Showcase.start(ShowcaseScene.GRAVITY)
         assertEquals(ShowcaseScene.HOME, Showcase.scene)
         Showcase.blackHoleReady = true
+        Showcase.ready = true
+        Showcase.playing = true
         Showcase.stop()
         assertEquals(ShowcaseScene.IDLE, Showcase.scene)
         assertTrue(!Showcase.blackHoleReady)
+        assertTrue(!Showcase.ready && !Showcase.playing)
         Showcase.start(ShowcaseScene.IDLE)
         assertEquals(ShowcaseScene.IDLE, Showcase.scene)
     }

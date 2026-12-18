@@ -244,9 +244,12 @@ class MainActivity : ComponentActivity() {
                 if (showcaseActive) {
                     val original = viewModel.uiState.value
                     try {
-                        if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
-                            snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady }.first { it }
-                        }
+                        snapshotFlow {
+                            if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE)
+                                com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady
+                            else com.alijafari.red.astronomy.ui.demo.Showcase.ready
+                        }.first { it }
+                        com.alijafari.red.astronomy.ui.demo.Showcase.playing = true
                         if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
                             viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_6H)
                             viewModel.setTimeMachinePlaying(true)

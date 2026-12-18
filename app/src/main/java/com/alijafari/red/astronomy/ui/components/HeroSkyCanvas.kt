@@ -78,6 +78,7 @@ import java.util.Locale
 import kotlin.math.*
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -182,7 +183,9 @@ fun HeroSkyCanvas(
     LaunchedEffect(showcaseScene, isScene) {
         if (isScene && showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.HOME) {
             simulatedOffsetHoursAnim.snapTo(0f)
+            com.alijafari.red.astronomy.ui.demo.Showcase.ready = true
             try {
+                snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.playing }.first { it }
                 simulatedOffsetHoursAnim.animateTo(
                     targetValue = 12f,
                     animationSpec = tween(durationMillis = 1_450, easing = FastOutSlowInEasing)

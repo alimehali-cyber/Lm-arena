@@ -60,6 +60,7 @@ import com.alijafari.red.astronomy.util.formatTleStalenessBadge
 import com.alijafari.red.astronomy.util.rememberIsNetworkOnline
 import java.util.TimeZone
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -297,6 +298,9 @@ fun SatellitesStage(uiState: MainUiState, viewModel: MainViewModel, skin: SatSki
     val camera = rememberEarthCameraController(location.latitude, location.longitude, SATELLITE_EARTH_DEFAULT_DISTANCE)
     LaunchedEffect(com.alijafari.red.astronomy.ui.demo.Showcase.scene) {
         if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES) {
+            withFrameNanos { }
+            com.alijafari.red.astronomy.ui.demo.Showcase.ready = true
+            snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.playing }.first { it }
             var last = 0L
             while (true) {
                 androidx.compose.runtime.withFrameNanos { now ->

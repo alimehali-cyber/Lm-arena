@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,11 +21,13 @@ import com.alijafari.red.astronomy.ui.theme.solidSurface
 object Showcase {
     var scene by mutableStateOf(ShowcaseScene.IDLE)
     var blackHoleReady by mutableStateOf(false)
+    var ready by mutableStateOf(false)
+    var playing by mutableStateOf(false)
     val active get() = scene != ShowcaseScene.IDLE
     fun start(target: ShowcaseScene = ShowcaseScene.HOME) {
         if (!active && target in ShowcasePlan.features) { scene = target }
     }
-    fun stop() { scene = ShowcaseScene.IDLE; blackHoleReady = false }
+    fun stop() { scene = ShowcaseScene.IDLE; blackHoleReady = false; ready = false; playing = false }
 }
 
 @Composable
@@ -34,7 +37,11 @@ fun ShowcaseButton(
     isPersian: Boolean = false,
     onStart: () -> Unit = {}
 ) {
-    if (!Showcase.active) {
+    if (Showcase.scene == target && !Showcase.playing) {
+        Box(modifier = modifier.size(38.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
+        }
+    } else if (!Showcase.active) {
         Box(
             modifier = modifier.size(38.dp)
                 .solidSurface(shape = CircleShape, color = Color.Black.copy(alpha = 0.38f),

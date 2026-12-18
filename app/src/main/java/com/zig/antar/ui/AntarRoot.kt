@@ -84,6 +84,8 @@ import com.zig.antar.gesture.AntarGestureController
 import com.zig.antar.render.AntarEngineHandle
 import com.zig.antar.render.AntarWebEngineView
 import com.zig.gravity.ui.ImmersiveScreenState
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
 
 /**
@@ -271,6 +273,7 @@ fun AntarRoot(
                     val original = settings
                     var startNs = 0L
                     try {
+                        snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.playing }.first { it }
                         while (true) {
                             withFrameNanos { now ->
                                 if (startNs == 0L) startNs = now
@@ -517,10 +520,6 @@ fun AntarRoot(
                         modifier = Modifier.align(Alignment.TopEnd).padding(top = 58.dp),
                         onStart = { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = telemetry.engineReady && telemetry.errorMessage == null }
                     )
-                }
-
-                if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE && !telemetry.engineReady) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.TopEnd).padding(top = 58.dp).size(38.dp))
                 }
 
                 // Shader compilation subtle progress veil
