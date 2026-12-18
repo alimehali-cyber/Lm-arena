@@ -68,7 +68,10 @@ jobs:
             GRADLE_CMD="gradle"
           fi
           set +e
-          "$GRADLE_CMD" testDebugUnitTest -Pgravity.ci.tests=false --no-daemon 2>&1 | tee "$RUNNER_TEMP/unit-test-gradle.log"
+          # assembleDebugAndroidTest: the instrumented sources (the showcase smoke test) are
+          # compiled here — the emulator workflow may not always finish, but every push proves
+          # androidTest still compiles before any APK ships.
+          "$GRADLE_CMD" testDebugUnitTest assembleDebugAndroidTest -Pgravity.ci.tests=false --no-daemon 2>&1 | tee "$RUNNER_TEMP/unit-test-gradle.log"
           unit_status=${PIPESTATUS[0]}
           set -e
           python3 - "$unit_status" "$RUNNER_TEMP/unit-test-gradle.log" <<'PY'
