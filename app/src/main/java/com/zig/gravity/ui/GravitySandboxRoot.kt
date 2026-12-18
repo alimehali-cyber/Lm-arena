@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Tune
@@ -141,23 +142,16 @@ fun GravitySandboxRoot(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     startInPersian: Boolean = true,
-    startInDarkTheme: Boolean = true,
-    showcase: Boolean = false
+    startInDarkTheme: Boolean = true
 ) {
-    val vm: SimulationViewModel = if (showcase) remember { SimulationViewModel() } else viewModel()
+    val vm: SimulationViewModel = viewModel()
     val context = LocalContext.current
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
 
     // ---- persistence (process death) + defaults from the host app -------------------------------
     LaunchedEffect(Unit) {
-        if (showcase) {
-            vm.applyHostDefaults(persian = true, dark = startInDarkTheme)
-            vm.toggleTeaching()
-            vm.loadPreset(com.zig.gravity.sim.Preset.BINARY)
-            vm.togglePlay()
-            vm.markRestoreAttempted()
-        } else if (!vm.restoreAttempted) {
+        if (!vm.restoreAttempted) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val restored = vm.restore(prefs.getString(PREFS_KEY, null))
             if (!restored) vm.applyHostDefaults(persian = startInPersian, dark = startInDarkTheme)
@@ -177,9 +171,11 @@ fun GravitySandboxRoot(
         ImmersiveScreenState.enter()
         onDispose {
             ImmersiveScreenState.exit()
-            if (!showcase) {
-                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                prefs.edit().putString(PREFS_KEY, vm.serialize()).apply()
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit().putString(PREFS_KEY, vm.serialize()).apply()
+            // Leaving the screen mid-demo ends it: the play window belongs to this screen.
+            if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY) {
+                com.alijafari.red.astronomy.ui.demo.Showcase.stop()
             }
         }
     }
@@ -226,7 +222,7 @@ fun GravitySandboxRoot(
     LaunchedEffect(Unit) {
         if (!tutorialChecked) {
             tutorialChecked = true
-            if (!showcase && TutorialGate.shouldAutoShow(tutorialStore)) showTutorial = true
+            if (TutorialGate.shouldAutoShow(tutorialStore)) showTutorial = true
         }
     }
 
@@ -237,8 +233,55 @@ fun GravitySandboxRoot(
     }
 
     // §20 — while the tutorial is up, Back closes the tutorial rather than leaving the sandbox.
+    // A running demo yields to Back first, exactly like the host's own demo back handler.
     BackHandler(enabled = true) {
-        if (showTutorial) dismissTutorial() else onBack()
+        when {
+            com.alijafari.red.astronomy.ui.demo.Showcase.active ->
+                com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+            showTutorial -> dismissTutorial()
+            else -> onBack()
+        }
+    }
+
+    // ---- the screen's own demo: a three-second camera arc around the user's current preset -----
+    //
+    // The bodies are the session's own — never a forced preset — and the arc starts and ends on
+    // the exact pose it found, so the demo leaves no trace: pause state, follow target and camera
+    // all go back the way they were.
+    LaunchedEffect(
+        com.alijafari.red.astronomy.ui.demo.Showcase.scene,
+        com.alijafari.red.astronomy.ui.demo.Showcase.loading
+    ) {
+        if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY &&
+            !com.alijafari.red.astronomy.ui.demo.Showcase.loading
+        ) {
+            val pose = vm.camera.snapshot()
+            val wasPaused = vm.paused
+            val followId = vm.followTargetId
+            try {
+                if (wasPaused) vm.togglePlay()
+                val durationNs = 2_800_000_000L
+                var startNs = 0L
+                var progress = 0.0
+                while (progress < 1.0) {
+                    withFrameNanos { now ->
+                        if (startNs == 0L) startNs = now
+                        progress = ((now - startNs) / durationNs.toDouble()).coerceIn(0.0, 1.0)
+                        // Smoothstep envelope: zero velocity at both ends, no jerk on entry or exit.
+                        val e = 0.5 - 0.5 * kotlin.math.cos(2.0 * PI * progress)
+                        vm.camera.setYaw(pose.yawRad + 1.7 * e)
+                        vm.camera.setTilt(pose.tiltRad + 0.22 * e)
+                        vm.camera.setZoom(pose.zoom * (1.0 + 0.20 * e))
+                        vm.onCameraMoved()
+                    }
+                }
+            } finally {
+                vm.camera.restore(pose)
+                vm.onCameraMoved()
+                if (wasPaused && !vm.paused) vm.togglePlay()
+                if (followId != 0L) vm.startFollow(followId)
+            }
+        }
     }
 
     ZigGravityTheme(surfaceKey = vm.tableSurface) {
@@ -488,6 +531,20 @@ fun GravitySandboxRoot(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // The screen's own demo: three seconds of the current preset in motion.
+                    if (!com.alijafari.red.astronomy.ui.demo.Showcase.active) {
+                        ChromeIconDisc(
+                            icon = Icons.Filled.PlayArrow,
+                            contentDescription = if (fa) "نمایش زیگ" else "Play demo",
+                            onClick = {
+                                com.alijafari.red.astronomy.ui.demo.Showcase.start(
+                                    com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY
+                                )
+                            },
+                            testTag = "gravity_demo_play"
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
                     // No title band and no back chip (Part 6, item 8): the sandbox is a place, not a
                     // page with a header. The system back gesture leaves it, and the controls that
                     // belong to the simulation — help, scenes, predict — keep the row to themselves.

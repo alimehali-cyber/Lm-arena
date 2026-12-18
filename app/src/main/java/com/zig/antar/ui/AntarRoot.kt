@@ -102,9 +102,7 @@ fun AntarRoot(
     uiStyle: AppUiStyle = AppUiStyle.DEFAULT,
     themeMode: ThemeMode = ThemeMode.DARK,
     modifier: Modifier = Modifier,
-    showcase: Boolean = false,
-    showcaseVisible: Boolean = true,
-    onShowcaseReady: (Boolean) -> Unit = {}
+    showcaseVisible: Boolean = true
 ) {
     val isPersian = language == AppLanguage.PERSIAN
     val context = LocalContext.current
@@ -133,7 +131,7 @@ fun AntarRoot(
     }
 
     val appContext = context.applicationContext
-    var settings by remember { mutableStateOf(if (showcase) com.zig.antar.config.AntarSimulationSettings(cameraMode = AntarCameraMode.ORBIT, distanceM = 56.0) else AntarSettingsStore.load(appContext)) }
+    var settings by remember { mutableStateOf(AntarSettingsStore.load(appContext)) }
     var telemetry by remember { mutableStateOf(AntarTelemetry()) }
     var showUi by rememberSaveable { mutableStateOf(true) }
     var panelOpen by rememberSaveable { mutableStateOf(false) }
@@ -146,12 +144,16 @@ fun AntarRoot(
     var inertiaEpoch by remember { mutableIntStateOf(0) }
 
     // System back closes the expanded sheet first, then exits the black hole screen to Lab.
+    // A running demo yields to Back first, exactly like the host's own demo back handler.
     BackHandler(enabled = showcaseVisible) {
-        if (panelOpen) {
-            panelOpen = false
-        } else {
-            if (!showcase) AntarSettingsStore.save(appContext, settings)
-            onBack()
+        when {
+            com.alijafari.red.astronomy.ui.demo.Showcase.active ->
+                com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+            panelOpen -> panelOpen = false
+            else -> {
+                AntarSettingsStore.save(appContext, settings)
+                onBack()
+            }
         }
     }
 
@@ -161,10 +163,34 @@ fun AntarRoot(
         loadingTimedOut = true
     }
 
+    // The demo may only play once the renderer has compiled — however long that takes — and a
+    // failed renderer ends it instead of waiting for the host's bounded load timeout.
+    LaunchedEffect(
+        com.alijafari.red.astronomy.ui.demo.Showcase.scene,
+        telemetry.engineReady,
+        telemetry.errorMessage
+    ) {
+        if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
+            when {
+                telemetry.errorMessage != null -> com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+                telemetry.engineReady -> com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = true
+            }
+        }
+    }
+
+    // Leaving the screen mid-demo ends it: the play window belongs to this screen.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
+                com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+            }
+        }
+    }
+
     // Persist settings whenever user changes controls (debounced slightly to avoid disk churn on sliders).
     LaunchedEffect(settings) {
         delay(350L)
-        if (!showcase) AntarSettingsStore.save(appContext, settings)
+        AntarSettingsStore.save(appContext, settings)
     }
 
     val layoutDir = if (isPersian) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -262,29 +288,63 @@ fun AntarRoot(
                 }
             }
 
-            // A single frame-clock camera move: zoom in while the black hole drifts across the
-            // star field and subtly rotates. The WebView is the one warmed up behind the tour.
-            LaunchedEffect(showcase, showcaseVisible) {
-                if (showcase && showcaseVisible) {
+            // The screen's own demo: one out-and-back fly-through of the user's *own* render —
+            // the exact colour, disk and object mode they chose. Only the camera moves: the
+            // reference path is taken relative to their framing, ping-ponged so the shot lands
+            // back where it started, and the final sync hands their settings back untouched.
+            LaunchedEffect(
+                com.alijafari.red.astronomy.ui.demo.Showcase.scene,
+                com.alijafari.red.astronomy.ui.demo.Showcase.loading
+            ) {
+                if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE &&
+                    !com.alijafari.red.astronomy.ui.demo.Showcase.loading
+                ) {
+                    val base = settings
+                    val pathStart = com.alijafari.red.astronomy.ui.demo.ShowcaseMotion.blackHole(0.0)
+                    gestureController.stopInertia()
+                    // Let the disk breathe for the shot even if the user had it paused; the
+                    // restore below puts their pause state back.
+                    engineHandle.syncSettings(
+                        settings = base.copy(paused = false),
+                        panXDp = gestureController.panOffsetXDp,
+                        panYDp = gestureController.panOffsetYDp + animatedDockShiftYDp.toDouble(),
+                        dockShiftDp = animatedDockShiftXDp.toDouble(),
+                        yawRad = gestureController.lookYawRad,
+                        pitchRad = gestureController.lookPitchRad
+                    )
+                    val durationNs = 2_800_000_000L
                     var startNs = 0L
-                    while (true) {
-                        withFrameNanos { now ->
-                            if (startNs == 0L) startNs = now
-                            val progress = ((now - startNs) / 7_000_000_000.0).coerceIn(0.0, 1.0)
-                            val pose = com.alijafari.red.astronomy.ui.demo.ShowcaseMotion.blackHole(progress)
-                            engineHandle.syncCameraFast(
-                                settings = settings.copy(
-                                    cameraMode = AntarCameraMode.ORBIT,
-                                    azimuthDeg = pose.azimuth,
-                                    distanceM = pose.distance,
-                                    rollDeg = pose.roll
-                                ),
-                                panXDp = pose.panDp,
-                                panYDp = animatedDockShiftYDp.toDouble(),
-                                dockShiftDp = animatedDockShiftXDp.toDouble(),
-                                yawRad = 0.0, pitchRad = 0.0
-                            )
+                    var progress = 0.0
+                    try {
+                        while (progress < 1.0) {
+                            withFrameNanos { now ->
+                                if (startNs == 0L) startNs = now
+                                progress = ((now - startNs) / durationNs.toDouble()).coerceIn(0.0, 1.0)
+                                val t = 0.5 - 0.5 * kotlin.math.cos(2.0 * kotlin.math.PI * progress)
+                                val path = com.alijafari.red.astronomy.ui.demo.ShowcaseMotion.blackHole(t)
+                                engineHandle.syncCameraFast(
+                                    settings = base.copy(
+                                        cameraMode = AntarCameraMode.ORBIT,
+                                        distanceM = base.distanceM * (path.distance / pathStart.distance),
+                                        azimuthDeg = base.azimuthDeg + (path.azimuth - pathStart.azimuth),
+                                        rollDeg = base.rollDeg + (path.roll - pathStart.roll)
+                                    ),
+                                    panXDp = gestureController.panOffsetXDp + (path.panDp - pathStart.panDp),
+                                    panYDp = gestureController.panOffsetYDp + animatedDockShiftYDp.toDouble(),
+                                    dockShiftDp = animatedDockShiftXDp.toDouble(),
+                                    yawRad = 0.0, pitchRad = 0.0
+                                )
+                            }
                         }
+                    } finally {
+                        engineHandle.syncSettings(
+                            settings = settings,
+                            panXDp = gestureController.panOffsetXDp,
+                            panYDp = gestureController.panOffsetYDp + animatedDockShiftYDp.toDouble(),
+                            dockShiftDp = animatedDockShiftXDp.toDouble(),
+                            yawRad = gestureController.lookYawRad,
+                            pitchRad = gestureController.lookPitchRad
+                        )
                     }
                 }
             }
@@ -293,10 +353,7 @@ fun AntarRoot(
             AntarWebEngineView(
                 initialSettings = settings,
                 handle = engineHandle,
-                onTelemetryUpdate = { snap ->
-                    telemetry = snap
-                    if (showcase) onShowcaseReady(snap.engineReady && snap.errorMessage == null)
-                },
+                onTelemetryUpdate = { snap -> telemetry = snap },
                 modifier = Modifier.fillMaxSize()
             )
 
@@ -487,6 +544,12 @@ fun AntarRoot(
                     onRestartBinary = {
                         settings = settings.copy(paused = false)
                         engineHandle.restartBinary()
+                    },
+                    showDemoButton = !com.alijafari.red.astronomy.ui.demo.Showcase.active,
+                    onPlayDemo = {
+                        com.alijafari.red.astronomy.ui.demo.Showcase.start(
+                            com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE
+                        )
                     },
                     modifier = Modifier.align(Alignment.TopCenter)
                 )

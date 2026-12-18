@@ -406,15 +406,15 @@ fun CompassARScreen(
     }
 
     // Camera & Location State
-    var isCameraEnabled by remember { mutableStateOf(!com.alijafari.red.astronomy.ui.demo.Showcase.active) }
-    var isGpsActive by remember { mutableStateOf(!com.alijafari.red.astronomy.ui.demo.Showcase.active) }
+    var isCameraEnabled by remember { mutableStateOf(true) }
+    var isGpsActive by remember { mutableStateOf(true) }
     var gpsAccuracyMeters by remember { mutableStateOf<Float?>(null) }
     var lastFixTimestampMs by remember { mutableStateOf<Long?>(null) }
     var lastFixElapsedNanos by remember { mutableStateOf<Long?>(null) }
-    var isSensorActive by remember { mutableStateOf(!com.alijafari.red.astronomy.ui.demo.Showcase.active) }
+    var isSensorActive by remember { mutableStateOf(true) }
     var cameraStreaming by remember { mutableStateOf(false) }
     var cameraBindFailed by remember { mutableStateOf(false) }
-    var userToggledCameraOff by remember { mutableStateOf(com.alijafari.red.astronomy.ui.demo.Showcase.active) }
+    var userToggledCameraOff by remember { mutableStateOf(false) }
     var arViewportSize by remember { mutableStateOf(IntSize.Zero) }
     val cameraPrefs = remember { context.getSharedPreferences("ar_camera_permission_prefs", Context.MODE_PRIVATE) }
     var cameraPermissionAsked by remember { mutableStateOf(cameraPrefs.getBoolean("camera_permission_asked", false)) }
@@ -598,6 +598,14 @@ fun CompassARScreen(
                     if (start == 0L) start = now
                     showcaseElapsed.doubleValue = (now - start) / 1_000_000_000.0
                 }
+            }
+        }
+    }
+    // Leaving the screen mid-demo ends it: the play window belongs to this screen.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
+                com.alijafari.red.astronomy.ui.demo.Showcase.stop()
             }
         }
     }
@@ -1828,6 +1836,22 @@ fun CompassARScreen(
                             size = 34.dp,
                             testTag = "open_alignment_mode_btn"
                         )
+
+                        // The screen's own demo: three seconds of the time machine in motion,
+                        // using the state the user is already in.
+                        if (!com.alijafari.red.astronomy.ui.demo.Showcase.active) {
+                            ChromeIconDisc(
+                                icon = Icons.Default.PlayArrow,
+                                contentDescription = if (isFa) "نمایش زیگ" else "Play demo",
+                                onClick = {
+                                    com.alijafari.red.astronomy.ui.demo.Showcase.start(
+                                        com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME
+                                    )
+                                },
+                                size = 34.dp,
+                                testTag = "ar_demo_play"
+                            )
+                        }
                     }
                 }
             }

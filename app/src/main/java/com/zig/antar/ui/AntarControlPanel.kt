@@ -147,6 +147,8 @@ internal fun AntarFloatingStatusOverlay(
     onExitPlunge: () -> Unit,
     onStopTour: () -> Unit,
     onRestartBinary: () -> Unit,
+    showDemoButton: Boolean,
+    onPlayDemo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -242,8 +244,24 @@ internal fun AntarFloatingStatusOverlay(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        // Minimalist HUD toggle button (44dp touch target)
-        val eyeDesc = if (showUi) AntarStrings.hideHud(isPersian) else AntarStrings.showHud(isPersian)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // The screen's own demo: three seconds of this exact render in motion.
+            if (showDemoButton) {
+                AntarIconButton(
+                    icon = Icons.Default.PlayArrow,
+                    contentDesc = if (isPersian) "نمایش زیگ" else "Play demo",
+                    chrome = chrome,
+                    active = false,
+                    onClick = onPlayDemo,
+                    tag = "antar_demo_play"
+                )
+            }
+
+            // Minimalist HUD toggle button (44dp touch target)
+            val eyeDesc = if (showUi) AntarStrings.hideHud(isPersian) else AntarStrings.showHud(isPersian)
         RedSurface(
             shape = chrome.chipShape,
             color = chrome.surfaceColor.copy(alpha = if (showUi) 0.96f else 0.72f),
@@ -263,6 +281,7 @@ internal fun AntarFloatingStatusOverlay(
                     modifier = Modifier.size(20.dp)
                 )
             }
+        }
         }
     }
 }

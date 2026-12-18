@@ -295,17 +295,40 @@ fun SatellitesStage(uiState: MainUiState, viewModel: MainViewModel, skin: SatSki
     var earthFocusTarget by remember { mutableStateOf<EarthFocusTarget?>(null) }
     var centered by remember { mutableStateOf(true) }
     val camera = rememberEarthCameraController(location.latitude, location.longitude, SATELLITE_EARTH_DEFAULT_DISTANCE)
-    LaunchedEffect(com.alijafari.red.astronomy.ui.demo.Showcase.scene) {
-        if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES) {
-            var last = 0L
-            while (true) {
-                androidx.compose.runtime.withFrameNanos { now ->
-                    if (last != 0L) {
-                        val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
-                        camera.setCamera(camera.yawRad + dt * 0.28f, camera.pitchRad)
+    // The screen's own demo: an eased out-and-back sweep that shows the globe from the other
+    // side and settles exactly where the user left it, inside the three-second play window.
+    LaunchedEffect(
+        com.alijafari.red.astronomy.ui.demo.Showcase.scene,
+        com.alijafari.red.astronomy.ui.demo.Showcase.loading
+    ) {
+        if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES &&
+            !com.alijafari.red.astronomy.ui.demo.Showcase.loading
+        ) {
+            val startYaw = camera.yawRad
+            val startPitch = camera.pitchRad
+            val durationNs = 2_800_000_000L
+            var startNs = 0L
+            var progress = 0.0
+            try {
+                while (progress < 1.0) {
+                    androidx.compose.runtime.withFrameNanos { now ->
+                        if (startNs == 0L) startNs = now
+                        progress = ((now - startNs) / durationNs.toDouble()).coerceIn(0.0, 1.0)
+                        // Smoothstep envelope: zero velocity at both ends, no jerk on entry or exit.
+                        val e = (0.5 - 0.5 * kotlin.math.cos(2.0 * kotlin.math.PI * progress)).toFloat()
+                        camera.setCamera(startYaw + 2.3f * e, startPitch + 0.18f * e)
                     }
-                    last = now
                 }
+            } finally {
+                camera.setCamera(startYaw, startPitch)
+            }
+        }
+    }
+    // Leaving the screen mid-demo ends it: the play window belongs to this screen.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES) {
+                com.alijafari.red.astronomy.ui.demo.Showcase.stop()
             }
         }
     }
@@ -764,6 +787,15 @@ internal fun SatelliteHud(
                     hud = true, enabled = !centered, testTag = "map_reset_view")
                 ZigSatIconButton(Icons.Filled.MoreHoriz, stringResource(R.string.sat_more_controls), tokens, { onPanel(SatPanel.Tools) },
                     hud = true, active = panel == SatPanel.Tools, testTag = "sat_tools")
+                if (!com.alijafari.red.astronomy.ui.demo.Showcase.active) {
+                    ZigSatIconButton(Icons.Filled.PlayArrow, if (isFa) "نمایش زیگ" else "Play demo", tokens,
+                        {
+                            com.alijafari.red.astronomy.ui.demo.Showcase.start(
+                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES
+                            )
+                        },
+                        hud = true, testTag = "sat_demo_play")
+                }
             }
             Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = padding, end = padding, top = topInset + 56.dp),
                 verticalAlignment = Alignment.CenterVertically) {

@@ -16,15 +16,41 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.alijafari.red.astronomy.ui.theme.solidSurface
 
-/** Ephemeral presentation state, deliberately never persisted in user settings. */
+/**
+ * Ephemeral presentation state, deliberately never persisted in user settings.
+ *
+ * A demo starts on [start] with its button already hidden ([active]), spends [loading] while the
+ * screen loads its content, then plays for [ShowcasePlan.playDurationMs] before the host driver
+ * calls [stop] and the button returns.
+ */
 object Showcase {
     var scene by mutableStateOf(ShowcaseScene.IDLE)
+    /** True from the tap until the scene reports loaded; screens hold their animation until it clears. */
+    var loading by mutableStateOf(false)
+    /** BLACK_HOLE only: its renderer finished compiling and the play window may open. */
     var blackHoleReady by mutableStateOf(false)
     val active get() = scene != ShowcaseScene.IDLE
-    fun start() { if (!active) { blackHoleReady = false; scene = ShowcaseScene.HOME } }
-    fun stop() { scene = ShowcaseScene.IDLE; blackHoleReady = false }
+
+    fun start(scene: ShowcaseScene) {
+        if (active || scene == ShowcaseScene.IDLE) return
+        blackHoleReady = false
+        loading = true
+        this.scene = scene
+    }
+
+    /** The load finished; the play window may begin. */
+    fun markReady() {
+        loading = false
+    }
+
+    fun stop() {
+        scene = ShowcaseScene.IDLE
+        loading = false
+        blackHoleReady = false
+    }
 }
 
+/** The Home screen's play button: it demos the sky canvas's fake time travel. */
 @Composable
 fun ShowcaseButton() {
     if (!Showcase.active) {
@@ -32,7 +58,7 @@ fun ShowcaseButton() {
             modifier = Modifier.size(38.dp)
                 .solidSurface(shape = CircleShape, color = Color.Black.copy(alpha = 0.38f),
                     border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.32f)))
-                .clickable { Showcase.start() }.testTag("home_showcase_button"),
+                .clickable { Showcase.start(ShowcaseScene.HOME) }.testTag("home_showcase_button"),
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = "نمایش زیگ", tint = Color.White,

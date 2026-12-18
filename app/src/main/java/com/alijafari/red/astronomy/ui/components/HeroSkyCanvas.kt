@@ -177,15 +177,26 @@ fun HeroSkyCanvas(
     var isDragging by remember { mutableStateOf(false) }
 
     // Drive the same time-travel offset as a real swipe, including the Home clock readout.
-    // The animation is scoped to the Home scene and is cancelled when the tour leaves it.
+    // The play button's demo sweeps the sky forward and back inside its three-second budget and
+    // hands the offset back to live time, so nothing is left behind when it stops — including
+    // when Back cancels the demo mid-sweep.
     val showcaseScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
-    LaunchedEffect(showcaseScene, isScene) {
-        if (isScene && showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.HOME) {
+    val showcaseLoading = com.alijafari.red.astronomy.ui.demo.Showcase.loading
+    LaunchedEffect(showcaseScene, isScene, showcaseLoading) {
+        if (isScene && showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.HOME && !showcaseLoading) {
             simulatedOffsetHoursAnim.snapTo(0f)
             simulatedOffsetHoursAnim.animateTo(
                 targetValue = 7.5f,
-                animationSpec = tween(durationMillis = 5_400, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 1_400, easing = FastOutSlowInEasing)
             )
+            simulatedOffsetHoursAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 1_200, easing = FastOutSlowInEasing)
+            )
+        } else if (isScene && simulatedOffsetHoursAnim.value != 0f) {
+            // The demo ended early (Back, or the tab changed): return the sky to live time.
+            simulatedOffsetHoursAnim.snapTo(0f)
+            viewModel.setSkyDragOffsetHours(0f)
         }
     }
 

@@ -238,48 +238,46 @@ class MainActivity : ComponentActivity() {
                 viewModel.selectTab(1)
             }
             val showcaseActive = com.alijafari.red.astronomy.ui.demo.Showcase.active
-            val showcaseScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
             BackHandler(showcaseActive) { com.alijafari.red.astronomy.ui.demo.Showcase.stop() }
+            // The per-screen demo driver: a play button on one screen starts its scene here —
+            // load first (bounded), then play ShowcasePlan.playDurationMs of it and hand the
+            // user's state back, whatever happens on the way.
             LaunchedEffect(showcaseActive) {
                 if (showcaseActive) {
-                    val original = viewModel.uiState.value
+                    val scene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
+                    val originalTime = viewModel.uiState.value.timeMachineState
                     try {
-                        viewModel.setShowcaseLanguage(AppLanguage.PERSIAN)
-                        for (step in com.alijafari.red.astronomy.ui.demo.ShowcasePlan.steps) {
-                            if (step.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
-                                // The WebGL renderer is already attached behind the tour. Give a slow
-                                // device a bounded extra chance to finish compiling before reveal.
-                                kotlinx.coroutines.withTimeoutOrNull(4_000L) {
-                                    snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady }
-                                        .first { it }
-                                }
+                        if (scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
+                            // The demo's own renderer finishes compiling first, however long that takes.
+                            val loaded = kotlinx.coroutines.withTimeoutOrNull(
+                                com.alijafari.red.astronomy.ui.demo.ShowcasePlan.LOAD_TIMEOUT_MS
+                            ) {
+                                snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady }
+                                    .first { it }
                             }
-                            com.alijafari.red.astronomy.ui.demo.Showcase.scene = step.scene
-                            when (step.scene) {
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.HOME -> viewModel.selectTab(4)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY -> viewModel.selectTab(0)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE -> {
-                                    viewModel.setTimeMachinePlaying(false)
-                                    // Dispose the AR renderer as the warmed black hole fades in.
-                                    viewModel.selectTab(4)
-                                }
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES -> viewModel.selectTab(1)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.AR -> viewModel.selectTab(3)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME -> {
-                                    viewModel.setSimulatedTime(1735689600000L)
-                                    viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_1H)
-                                    viewModel.setTimeMachinePlaying(true)
-                                }
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.END -> {
-                                    viewModel.setTimeMachinePlaying(false)
-                                    viewModel.selectTab(4)
-                                }
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.IDLE -> Unit
-                            }
-                            delay(step.durationMs)
+                            if (loaded == null) return@LaunchedEffect
                         }
+                        com.alijafari.red.astronomy.ui.demo.Showcase.markReady()
+                        if (scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
+                            val timeState = viewModel.uiState.value.timeMachineState
+                            viewModel.setSimulatedTime(
+                                if (timeState.mode == com.alijafari.red.astronomy.domain.TimeMachineMode.SIMULATION) {
+                                    timeState.simulationTimeMs
+                                } else {
+                                    System.currentTimeMillis()
+                                }
+                            )
+                            viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_6H)
+                            viewModel.setTimeMachinePlaying(true)
+                        }
+                        delay(com.alijafari.red.astronomy.ui.demo.ShowcasePlan.playDurationMs(scene))
                     } finally {
-                        viewModel.restoreShowcaseState(original.language, original.timeMachineState, original.selectedTab)
+                        // Hand the time machine (and the presentation-only language/tab) back
+                        // untouched — a no-op unless the TIME demo touched it, and a guarantee
+                        // that no demo can leave the user in simulated time.
+                        viewModel.restoreShowcaseState(
+                            viewModel.uiState.value.language, originalTime, viewModel.uiState.value.selectedTab
+                        )
                         com.alijafari.red.astronomy.ui.demo.Showcase.stop()
                     }
                 }
@@ -495,18 +493,12 @@ class MainActivity : ComponentActivity() {
                             val satelliteTabState = rememberSaveableStateHolder()
                             // The screens, drawn over the backdrop.
                             Crossfade(
-                                targetState = Triple(
-                                    uiState.selectedTab,
-                                    uiState.uiStyle,
-                                    if (uiState.selectedTab == 0) showcaseScene else com.alijafari.red.astronomy.ui.demo.ShowcaseScene.IDLE
-                                ),
+                                targetState = Pair(uiState.selectedTab, uiState.uiStyle),
                                 label = "TabSwitch"
-                            ) { (tab, activeStyle, labScene) ->
+                            ) { (tab, activeStyle) ->
                                 when (tab) {
                                     // Root tab 2 is retired: the Moon screen became a card on Home.
-                                    0 -> if (labScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY) {
-                                        com.zig.gravity.ui.GravitySandboxRoot(onBack = { com.alijafari.red.astronomy.ui.demo.Showcase.stop() }, startInPersian = true, startInDarkTheme = uiState.themeMode != com.alijafari.red.astronomy.domain.ThemeMode.LIGHT, showcase = true)
-                                    } else when (activeStyle) {
+                                    0 -> when (activeStyle) {
                                         AppUiStyle.AETHER -> AetherLabScreen(
                                             uiState = uiState,
                                             viewModel = viewModel
@@ -562,44 +554,13 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Keep one actual WebView attached and drawing behind the tour, rather than
-                    // constructing a second renderer at reveal. A tiny alpha keeps its surface live
-                    // without visibly obscuring the app; it is released as soon as the tour ends.
-                    if (showcaseActive) {
-                        val blackHoleVisible = showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE
-                        val rendererAlpha by animateFloatAsState(
-                            targetValue = if (blackHoleVisible) 1f else 0.001f,
-                            animationSpec = tween(500), label = "ShowcaseBlackHoleReveal"
-                        )
-                        com.zig.antar.ui.AntarRoot(
-                            onBack = { com.alijafari.red.astronomy.ui.demo.Showcase.stop() },
-                            language = AppLanguage.PERSIAN, uiStyle = uiState.uiStyle,
-                            themeMode = uiState.themeMode, showcase = true,
-                            showcaseVisible = blackHoleVisible,
-                            onShowcaseReady = { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = it },
-                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = rendererAlpha }
-                        )
-                    }
-
-                    AnimatedVisibility(
-                        visible = showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.END,
-                        enter = fadeIn(), exit = fadeOut()
-                    ) {
-                        Box(Modifier.fillMaxSize().background(Color(0xFF080C1A)), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                Text("زیگ", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Bold)
-                                Text("نسخهٔ بتا، به‌زودی", color = Color.White, fontSize = 20.sp)
-                            }
-                        }
-                    }
-
                     // Floating Navigation Bar.
                     // Hidden while an immersive screen (the Gravity Sandbox) owns the display.
                     // Where the settings button sits on screen: the anchor the settings menu grows
                     // out of when it opens and returns into when it closes.
                     var settingsButtonCenter by remember { mutableStateOf<Offset?>(null) }
                     val satellitesChromeOccluded by viewModel.satellitesChromeOccluded.collectAsStateWithLifecycle()
-                    if (showcaseScene != com.alijafari.red.astronomy.ui.demo.ShowcaseScene.END && !com.zig.gravity.ui.ImmersiveScreenState.active && !(uiState.selectedTab == 1 && satellitesChromeOccluded)) {
+                    if (!com.zig.gravity.ui.ImmersiveScreenState.active && !(uiState.selectedTab == 1 && satellitesChromeOccluded)) {
                         // The pill dock and the circular settings button form one cluster: close
                         // together, centred at the bottom of the screen. They always travel together.
                         val chromeModifier = Modifier
