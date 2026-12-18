@@ -241,8 +241,9 @@ class MainActivity : ComponentActivity() {
             BackHandler(showcaseActive) { com.alijafari.red.astronomy.ui.demo.Showcase.stop() }
             // The per-screen demo driver: a play button on one screen starts its scene here —
             // load first (bounded), then play ShowcasePlan.playDurationMs of it and hand the
-            // user's state back, whatever happens on the way.
-            LaunchedEffect(showcaseActive) {
+            // user's state back, whatever happens on the way. Keyed on runId as well as active
+            // so back-to-back demos each get a fresh driver even if no frame observed IDLE.
+            LaunchedEffect(showcaseActive, com.alijafari.red.astronomy.ui.demo.Showcase.runId) {
                 if (showcaseActive) {
                     val scene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
                     val originalTime = viewModel.uiState.value.timeMachineState
@@ -278,7 +279,11 @@ class MainActivity : ComponentActivity() {
                         viewModel.restoreShowcaseState(
                             viewModel.uiState.value.language, originalTime, viewModel.uiState.value.selectedTab
                         )
-                        com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+                        // Only close our own demo: Back (or a screen leaving) may have already
+                        // stopped it, and a back-to-back tap may already own Showcase.
+                        if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == scene) {
+                            com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+                        }
                     }
                 }
             }

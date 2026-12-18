@@ -29,12 +29,18 @@ object Showcase {
     var loading by mutableStateOf(false)
     /** BLACK_HOLE only: its renderer finished compiling and the play window may open. */
     var blackHoleReady by mutableStateOf(false)
+    /**
+     * Bumped on every successful [start] so the host driver relaunches for each demo even when
+     * two demos start back to back and no recomposition ever observed the IDLE moment between.
+     */
+    var runId by mutableIntStateOf(0)
     val active get() = scene != ShowcaseScene.IDLE
 
     fun start(scene: ShowcaseScene) {
         if (active || scene == ShowcaseScene.IDLE) return
         blackHoleReady = false
         loading = true
+        runId++
         this.scene = scene
     }
 

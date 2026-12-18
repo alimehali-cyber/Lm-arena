@@ -69,6 +69,9 @@ class ShowcaseSmokeTest {
             }
             assertTrue("$scene demo never started", started)
             assertTrue("$scene demo never finished", finished)
+            // Let a frame land with IDLE visible before the next demo starts, so every screen's
+            // own effects and the driver both observe the handover cleanly.
+            SystemClock.sleep(150)
         }
         onMain {
             assertEquals(AppLanguage.ENGLISH, vm.uiState.value.language)

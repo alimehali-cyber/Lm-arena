@@ -14,7 +14,9 @@ permissions:
 jobs:
   showcase:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # Cold runners have to download the emulator, boot it and build the app before the
+    # three-minute demo can even start; 35 minutes was cancelling every run at the finish line.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -29,6 +31,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # Reuse the AVD and its system image across runs; a cold download was most of the old budget.
+      - name: Cache emulator AVD and system image
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+            /usr/local/lib/android/sdk/system-images
+          key: avd-cache-34-google-apis-x86_64-${{ runner.os }}
       - name: Exercise the complete showcase on Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
