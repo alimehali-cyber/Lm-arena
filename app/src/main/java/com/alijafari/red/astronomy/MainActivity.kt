@@ -247,9 +247,6 @@ class MainActivity : ComponentActivity() {
                         if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
                             snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady }.first { it }
                         }
-                        // Allow the already-mounted renderer to present before starting the clock.
-                        withFrameNanos { }
-                        withFrameNanos { }
                         if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
                             viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_6H)
                             viewModel.setTimeMachinePlaying(true)
@@ -257,7 +254,7 @@ class MainActivity : ComponentActivity() {
                         delay(com.alijafari.red.astronomy.ui.demo.ShowcasePlan.FEATURE_DURATION_MS)
                     } finally {
                         if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
-                            viewModel.restoreShowcaseState(original.language, original.timeMachineState, original.selectedTab)
+                            viewModel.restoreShowcaseTime(original.timeMachineState)
                         }
                         com.alijafari.red.astronomy.ui.demo.Showcase.stop()
                     }

@@ -286,6 +286,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(language = language, timeMachineState = time, selectedTab = tab) }
     }
 
+    fun restoreShowcaseTime(time: TimeMachineState) {
+        _uiState.update { it.copy(timeMachineState = time) }
+    }
+
     fun selectTab(tabIndex: Int) {
         _uiState.update { it.copy(selectedTab = tabIndex) }
     }

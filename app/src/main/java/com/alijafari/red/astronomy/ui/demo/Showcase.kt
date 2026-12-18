@@ -22,7 +22,7 @@ object Showcase {
     var blackHoleReady by mutableStateOf(false)
     val active get() = scene != ShowcaseScene.IDLE
     fun start(target: ShowcaseScene = ShowcaseScene.HOME) {
-        if (!active && target != ShowcaseScene.IDLE) { scene = target }
+        if (!active && target in ShowcasePlan.features) { scene = target }
     }
     fun stop() { scene = ShowcaseScene.IDLE; blackHoleReady = false }
 }

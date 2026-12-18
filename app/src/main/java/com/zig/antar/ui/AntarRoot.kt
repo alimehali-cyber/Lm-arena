@@ -309,7 +309,11 @@ fun AntarRoot(
                     telemetry = snap
                     if (showcase) onShowcaseReady(snap.engineReady && snap.errorMessage == null)
                     if (!showcase && com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
-                        com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = snap.engineReady && snap.errorMessage == null
+                        if (snap.errorMessage != null) {
+                            com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+                        } else {
+                            com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = snap.engineReady
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxSize()
@@ -513,6 +517,10 @@ fun AntarRoot(
                         modifier = Modifier.align(Alignment.TopEnd).padding(top = 58.dp),
                         onStart = { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = telemetry.engineReady && telemetry.errorMessage == null }
                     )
+                }
+
+                if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE && !telemetry.engineReady) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.TopEnd).padding(top = 58.dp).size(38.dp))
                 }
 
                 // Shader compilation subtle progress veil

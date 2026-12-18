@@ -9,7 +9,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.alijafari.red.astronomy.domain.AppLanguage
 import com.alijafari.red.astronomy.ui.MainViewModel
 import com.alijafari.red.astronomy.ui.demo.Showcase
-import com.alijafari.red.astronomy.ui.demo.ShowcasePlan
 import com.alijafari.red.astronomy.ui.demo.ShowcaseScene
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,7 +18,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
-/** Real-activity regression test: the complete tour must run and restore the user's state. */
+/** Real-activity regression test: Home plays independently without navigating away. */
 @RunWith(AndroidJUnit4::class)
 class ShowcaseSmokeTest {
     private fun onMain(block: () -> Unit) {
@@ -32,7 +31,7 @@ class ShowcaseSmokeTest {
         error.get()?.let { throw it }
     }
 
-    @Test fun fullTourRestoresUserState() {
+    @Test fun homeDemoRestoresUserState() {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         val vmRef = AtomicReference<MainViewModel>()
         scenario.onActivity { vmRef.set(ViewModelProvider(it)[MainViewModel::class.java]) }
@@ -43,10 +42,10 @@ class ShowcaseSmokeTest {
             vm.setLanguage(AppLanguage.ENGLISH)
             vm.selectTab(4)
             vm.returnToLiveTime()
-            Showcase.start()
+            Showcase.start(ShowcaseScene.HOME)
         }
         val seen = linkedSetOf<ShowcaseScene>()
-        val deadline = SystemClock.elapsedRealtime() + 90_000
+        val deadline = SystemClock.elapsedRealtime() + 15_000
         var finished = false
         while (SystemClock.elapsedRealtime() < deadline && !finished) {
             onMain {
@@ -56,8 +55,8 @@ class ShowcaseSmokeTest {
             }
             SystemClock.sleep(200)
         }
-        assertTrue("Tour did not complete; saw $seen", finished)
-        assertEquals(ShowcasePlan.steps.map { it.scene }, seen.toList())
+        assertTrue("Home demo did not complete; saw $seen", finished)
+        assertEquals(listOf(ShowcaseScene.HOME), seen.toList())
         onMain {
             assertEquals(AppLanguage.ENGLISH, vm.uiState.value.language)
             assertEquals(4, vm.uiState.value.selectedTab)

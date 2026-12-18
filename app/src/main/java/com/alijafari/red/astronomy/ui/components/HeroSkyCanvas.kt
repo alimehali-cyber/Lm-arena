@@ -177,7 +177,7 @@ fun HeroSkyCanvas(
     var isDragging by remember { mutableStateOf(false) }
 
     // Drive the same time-travel offset as a real swipe, including the Home clock readout.
-    // The animation is scoped to the Home scene and is cancelled when the tour leaves it.
+    // The animation is scoped to the Home scene and is cancelled when the demo ends.
     val showcaseScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
     LaunchedEffect(showcaseScene, isScene) {
         if (isScene && showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.HOME) {
@@ -185,7 +185,11 @@ fun HeroSkyCanvas(
             try {
                 simulatedOffsetHoursAnim.animateTo(
                     targetValue = 12f,
-                    animationSpec = tween(durationMillis = 2_850, easing = FastOutSlowInEasing)
+                    animationSpec = tween(durationMillis = 1_450, easing = FastOutSlowInEasing)
+                )
+                simulatedOffsetHoursAnim.animateTo(
+                    targetValue = 0f,
+                    animationSpec = tween(durationMillis = 1_400, easing = FastOutSlowInEasing)
                 )
             } finally {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
