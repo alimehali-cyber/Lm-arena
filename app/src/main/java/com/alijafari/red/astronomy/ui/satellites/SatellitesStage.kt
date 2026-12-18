@@ -302,7 +302,7 @@ fun SatellitesStage(uiState: MainUiState, viewModel: MainViewModel, skin: SatSki
                 androidx.compose.runtime.withFrameNanos { now ->
                     if (last != 0L) {
                         val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
-                        camera.setCamera(camera.yawRad + dt * 0.28f, camera.pitchRad)
+                        camera.setCamera(camera.yawRad + dt * 1.1f, camera.pitchRad)
                     }
                     last = now
                 }
@@ -684,6 +684,13 @@ fun SatellitesStage(uiState: MainUiState, viewModel: MainViewModel, skin: SatSki
                         )
                     }
                 }
+            }
+            if (activeDetail == null && !activeModal) {
+                com.alijafari.red.astronomy.ui.demo.ShowcaseButton(
+                    target = com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES,
+                    isPersian = isFa,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 72.dp, end = 16.dp)
+                )
             }
             val pending = reminderTarget
             if (pending != null && activeDetail == null) {

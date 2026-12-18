@@ -215,6 +215,21 @@ fun GravitySandboxRoot(
         }
     }
 
+    // Run the selected simulation in place, and restore the experiment afterwards.
+    val demoScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
+    LaunchedEffect(demoScene) {
+        if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY) {
+            val before = vm.serialize()
+            try {
+                vm.setSpeedIndex(3)
+                if (vm.paused) vm.togglePlay()
+                kotlinx.coroutines.awaitCancellation()
+            } finally {
+                vm.restore(before)
+            }
+        }
+    }
+
     // ---- §1/§15/§25 the first-launch tutorial -----------------------------------------------
     //
     // "First launch" means the user has never completed or skipped it, ever — not "first time this
@@ -238,7 +253,8 @@ fun GravitySandboxRoot(
 
     // §20 — while the tutorial is up, Back closes the tutorial rather than leaving the sandbox.
     BackHandler(enabled = true) {
-        if (showTutorial) dismissTutorial() else onBack()
+        if (com.alijafari.red.astronomy.ui.demo.Showcase.active) com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+        else if (showTutorial) dismissTutorial() else onBack()
     }
 
     ZigGravityTheme(surfaceKey = vm.tableSurface) {
@@ -724,6 +740,13 @@ fun GravitySandboxRoot(
             // here the button simply is not there while a sheet owns the interaction.
             val anySheetOpen = showAdd || showInspector || showPresets ||
                 showChallenges || showTutorial || showCameraPanel || showTableSurface
+            if (!anySheetOpen && !showcase) {
+                com.alijafari.red.astronomy.ui.demo.ShowcaseButton(
+                    target = com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY,
+                    isPersian = fa,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 70.dp, end = 16.dp)
+                )
+            }
             if (!anySheetOpen) {
                 AddDisc(
                     contentDescription = if (fa) "افزودن جسم" else "Add body",

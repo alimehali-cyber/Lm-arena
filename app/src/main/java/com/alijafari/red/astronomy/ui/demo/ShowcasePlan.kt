@@ -6,6 +6,7 @@ data class ShowcaseStep(val scene: ShowcaseScene, val durationMs: Long)
 
 /** The recording is 50 seconds; scene durations include their transition time. */
 object ShowcasePlan {
+    const val FEATURE_DURATION_MS = 3_000L
     val steps = listOf(
         ShowcaseStep(ShowcaseScene.HOME, 6_000),
         ShowcaseStep(ShowcaseScene.GRAVITY, 7_000),

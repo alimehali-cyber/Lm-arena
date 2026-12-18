@@ -240,46 +240,25 @@ class MainActivity : ComponentActivity() {
             val showcaseActive = com.alijafari.red.astronomy.ui.demo.Showcase.active
             val showcaseScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
             BackHandler(showcaseActive) { com.alijafari.red.astronomy.ui.demo.Showcase.stop() }
-            LaunchedEffect(showcaseActive) {
+            LaunchedEffect(showcaseScene) {
                 if (showcaseActive) {
                     val original = viewModel.uiState.value
                     try {
-                        viewModel.setShowcaseLanguage(AppLanguage.PERSIAN)
-                        for (step in com.alijafari.red.astronomy.ui.demo.ShowcasePlan.steps) {
-                            if (step.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
-                                // The WebGL renderer is already attached behind the tour. Give a slow
-                                // device a bounded extra chance to finish compiling before reveal.
-                                kotlinx.coroutines.withTimeoutOrNull(4_000L) {
-                                    snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady }
-                                        .first { it }
-                                }
-                            }
-                            com.alijafari.red.astronomy.ui.demo.Showcase.scene = step.scene
-                            when (step.scene) {
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.HOME -> viewModel.selectTab(4)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY -> viewModel.selectTab(0)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE -> {
-                                    viewModel.setTimeMachinePlaying(false)
-                                    // Dispose the AR renderer as the warmed black hole fades in.
-                                    viewModel.selectTab(4)
-                                }
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.SATELLITES -> viewModel.selectTab(1)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.AR -> viewModel.selectTab(3)
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME -> {
-                                    viewModel.setSimulatedTime(1735689600000L)
-                                    viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_1H)
-                                    viewModel.setTimeMachinePlaying(true)
-                                }
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.END -> {
-                                    viewModel.setTimeMachinePlaying(false)
-                                    viewModel.selectTab(4)
-                                }
-                                com.alijafari.red.astronomy.ui.demo.ShowcaseScene.IDLE -> Unit
-                            }
-                            delay(step.durationMs)
+                        if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
+                            snapshotFlow { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady }.first { it }
                         }
+                        // Allow the already-mounted renderer to present before starting the clock.
+                        withFrameNanos { }
+                        withFrameNanos { }
+                        if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
+                            viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_6H)
+                            viewModel.setTimeMachinePlaying(true)
+                        }
+                        delay(com.alijafari.red.astronomy.ui.demo.ShowcasePlan.FEATURE_DURATION_MS)
                     } finally {
-                        viewModel.restoreShowcaseState(original.language, original.timeMachineState, original.selectedTab)
+                        if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
+                            viewModel.restoreShowcaseState(original.language, original.timeMachineState, original.selectedTab)
+                        }
                         com.alijafari.red.astronomy.ui.demo.Showcase.stop()
                     }
                 }
@@ -495,18 +474,12 @@ class MainActivity : ComponentActivity() {
                             val satelliteTabState = rememberSaveableStateHolder()
                             // The screens, drawn over the backdrop.
                             Crossfade(
-                                targetState = Triple(
-                                    uiState.selectedTab,
-                                    uiState.uiStyle,
-                                    if (uiState.selectedTab == 0) showcaseScene else com.alijafari.red.astronomy.ui.demo.ShowcaseScene.IDLE
-                                ),
+                                targetState = uiState.selectedTab to uiState.uiStyle,
                                 label = "TabSwitch"
-                            ) { (tab, activeStyle, labScene) ->
+                            ) { (tab, activeStyle) ->
                                 when (tab) {
                                     // Root tab 2 is retired: the Moon screen became a card on Home.
-                                    0 -> if (labScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.GRAVITY) {
-                                        com.zig.gravity.ui.GravitySandboxRoot(onBack = { com.alijafari.red.astronomy.ui.demo.Showcase.stop() }, startInPersian = true, startInDarkTheme = uiState.themeMode != com.alijafari.red.astronomy.domain.ThemeMode.LIGHT, showcase = true)
-                                    } else when (activeStyle) {
+                                    0 -> when (activeStyle) {
                                         AppUiStyle.AETHER -> AetherLabScreen(
                                             uiState = uiState,
                                             viewModel = viewModel
@@ -558,37 +531,6 @@ class MainActivity : ComponentActivity() {
                                         )
                                     }
                                 }
-                            }
-                        }
-                    }
-
-                    // Keep one actual WebView attached and drawing behind the tour, rather than
-                    // constructing a second renderer at reveal. A tiny alpha keeps its surface live
-                    // without visibly obscuring the app; it is released as soon as the tour ends.
-                    if (showcaseActive) {
-                        val blackHoleVisible = showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE
-                        val rendererAlpha by animateFloatAsState(
-                            targetValue = if (blackHoleVisible) 1f else 0.001f,
-                            animationSpec = tween(500), label = "ShowcaseBlackHoleReveal"
-                        )
-                        com.zig.antar.ui.AntarRoot(
-                            onBack = { com.alijafari.red.astronomy.ui.demo.Showcase.stop() },
-                            language = AppLanguage.PERSIAN, uiStyle = uiState.uiStyle,
-                            themeMode = uiState.themeMode, showcase = true,
-                            showcaseVisible = blackHoleVisible,
-                            onShowcaseReady = { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = it },
-                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = rendererAlpha }
-                        )
-                    }
-
-                    AnimatedVisibility(
-                        visible = showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.END,
-                        enter = fadeIn(), exit = fadeOut()
-                    ) {
-                        Box(Modifier.fillMaxSize().background(Color(0xFF080C1A)), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                Text("زیگ", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Bold)
-                                Text("نسخهٔ بتا، به‌زودی", color = Color.White, fontSize = 20.sp)
                             }
                         }
                     }

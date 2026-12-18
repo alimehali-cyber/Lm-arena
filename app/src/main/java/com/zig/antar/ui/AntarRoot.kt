@@ -147,7 +147,9 @@ fun AntarRoot(
 
     // System back closes the expanded sheet first, then exits the black hole screen to Lab.
     BackHandler(enabled = showcaseVisible) {
-        if (panelOpen) {
+        if (com.alijafari.red.astronomy.ui.demo.Showcase.active) {
+            com.alijafari.red.astronomy.ui.demo.Showcase.stop()
+        } else if (panelOpen) {
             panelOpen = false
         } else {
             if (!showcase) AntarSettingsStore.save(appContext, settings)
@@ -262,29 +264,39 @@ fun AntarRoot(
                 }
             }
 
-            // A single frame-clock camera move: zoom in while the black hole drifts across the
-            // star field and subtly rotates. The WebView is the one warmed up behind the tour.
-            LaunchedEffect(showcase, showcaseVisible) {
-                if (showcase && showcaseVisible) {
+            // Animate the existing engine: object type, renderer and colour remain untouched.
+            val demoScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
+            LaunchedEffect(demoScene, telemetry.engineReady) {
+                if (!showcase && demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE && telemetry.engineReady) {
+                    val original = settings
                     var startNs = 0L
-                    while (true) {
-                        withFrameNanos { now ->
-                            if (startNs == 0L) startNs = now
-                            val progress = ((now - startNs) / 7_000_000_000.0).coerceIn(0.0, 1.0)
-                            val pose = com.alijafari.red.astronomy.ui.demo.ShowcaseMotion.blackHole(progress)
-                            engineHandle.syncCameraFast(
-                                settings = settings.copy(
-                                    cameraMode = AntarCameraMode.ORBIT,
-                                    azimuthDeg = pose.azimuth,
-                                    distanceM = pose.distance,
-                                    rollDeg = pose.roll
-                                ),
-                                panXDp = pose.panDp,
-                                panYDp = animatedDockShiftYDp.toDouble(),
-                                dockShiftDp = animatedDockShiftXDp.toDouble(),
-                                yawRad = 0.0, pitchRad = 0.0
-                            )
+                    try {
+                        while (true) {
+                            withFrameNanos { now ->
+                                if (startNs == 0L) startNs = now
+                                val t = ((now - startNs) / 3_000_000_000.0).coerceIn(0.0, 1.0)
+                                val wave = kotlin.math.sin(Math.PI * t)
+                                engineHandle.syncCameraFast(
+                                    settings = original.copy(
+                                        azimuthDeg = original.azimuthDeg + 45.0 * t,
+                                        distanceM = original.distanceM * (1.0 - 0.25 * wave),
+                                        rollDeg = original.rollDeg + 5.0 * wave
+                                    ),
+                                    panXDp = gestureController.panOffsetXDp,
+                                    panYDp = gestureController.panOffsetYDp + latestDockY.toDouble(),
+                                    dockShiftDp = latestDockX.toDouble(),
+                                    yawRad = gestureController.lookYawRad,
+                                    pitchRad = gestureController.lookPitchRad
+                                )
+                            }
                         }
+                    } finally {
+                        engineHandle.syncCameraFast(
+                            settings = settings, panXDp = gestureController.panOffsetXDp,
+                            panYDp = gestureController.panOffsetYDp + latestDockY.toDouble(),
+                            dockShiftDp = latestDockX.toDouble(),
+                            yawRad = gestureController.lookYawRad, pitchRad = gestureController.lookPitchRad
+                        )
                     }
                 }
             }
@@ -296,6 +308,9 @@ fun AntarRoot(
                 onTelemetryUpdate = { snap ->
                     telemetry = snap
                     if (showcase) onShowcaseReady(snap.engineReady && snap.errorMessage == null)
+                    if (!showcase && com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE) {
+                        com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = snap.engineReady && snap.errorMessage == null
+                    }
                 },
                 modifier = Modifier.fillMaxSize()
             )
@@ -490,6 +505,15 @@ fun AntarRoot(
                     },
                     modifier = Modifier.align(Alignment.TopCenter)
                 )
+
+                if (!showcase && !panelOpen && showUi) {
+                    com.alijafari.red.astronomy.ui.demo.ShowcaseButton(
+                        target = com.alijafari.red.astronomy.ui.demo.ShowcaseScene.BLACK_HOLE,
+                        isPersian = isPersian,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(top = 58.dp),
+                        onStart = { com.alijafari.red.astronomy.ui.demo.Showcase.blackHoleReady = telemetry.engineReady && telemetry.errorMessage == null }
+                    )
+                }
 
                 // Shader compilation subtle progress veil
                 AnimatedVisibility(

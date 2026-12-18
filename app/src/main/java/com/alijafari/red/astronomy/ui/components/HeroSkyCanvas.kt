@@ -182,10 +182,16 @@ fun HeroSkyCanvas(
     LaunchedEffect(showcaseScene, isScene) {
         if (isScene && showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.HOME) {
             simulatedOffsetHoursAnim.snapTo(0f)
-            simulatedOffsetHoursAnim.animateTo(
-                targetValue = 7.5f,
-                animationSpec = tween(durationMillis = 5_400, easing = FastOutSlowInEasing)
-            )
+            try {
+                simulatedOffsetHoursAnim.animateTo(
+                    targetValue = 12f,
+                    animationSpec = tween(durationMillis = 2_850, easing = FastOutSlowInEasing)
+                )
+            } finally {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    simulatedOffsetHoursAnim.snapTo(0f)
+                }
+            }
         }
     }
 

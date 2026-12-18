@@ -21,21 +21,28 @@ object Showcase {
     var scene by mutableStateOf(ShowcaseScene.IDLE)
     var blackHoleReady by mutableStateOf(false)
     val active get() = scene != ShowcaseScene.IDLE
-    fun start() { if (!active) { blackHoleReady = false; scene = ShowcaseScene.HOME } }
+    fun start(target: ShowcaseScene = ShowcaseScene.HOME) {
+        if (!active && target != ShowcaseScene.IDLE) { scene = target }
+    }
     fun stop() { scene = ShowcaseScene.IDLE; blackHoleReady = false }
 }
 
 @Composable
-fun ShowcaseButton() {
+fun ShowcaseButton(
+    target: ShowcaseScene = ShowcaseScene.HOME,
+    modifier: Modifier = Modifier,
+    isPersian: Boolean = false,
+    onStart: () -> Unit = {}
+) {
     if (!Showcase.active) {
         Box(
-            modifier = Modifier.size(38.dp)
+            modifier = modifier.size(38.dp)
                 .solidSurface(shape = CircleShape, color = Color.Black.copy(alpha = 0.38f),
                     border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.32f)))
-                .clickable { Showcase.start() }.testTag("home_showcase_button"),
+                .clickable { onStart(); Showcase.start(target) }.testTag(if (target == ShowcaseScene.HOME) "home_showcase_button" else "showcase_button_${target.name.lowercase()}"),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = "نمایش زیگ", tint = Color.White,
+            Icon(Icons.Default.PlayArrow, contentDescription = if (isPersian) "نمایش کوتاه" else "Play feature demo", tint = Color.White,
                 modifier = Modifier.size(19.dp))
         }
     }
