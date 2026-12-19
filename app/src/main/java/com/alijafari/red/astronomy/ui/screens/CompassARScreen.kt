@@ -125,6 +125,7 @@ import com.alijafari.red.astronomy.ui.theme.RedSurface
 import com.alijafari.red.astronomy.ui.theme.squircleShape
 import java.util.Locale
 import kotlin.math.*
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -587,16 +588,30 @@ fun CompassARScreen(
     // Manual Drag Fallback when sensors paused
     var manualAzimuthOffset by remember { mutableStateOf(0.0) }
     var manualPitchOffset by remember { mutableStateOf(20.0) }
-    // Only the drawing layer reads this animation state. Updating the whole AR screen and
-    // rebuilding its controls at display rate made the previous scripted pan visibly uneven.
+    // Frame-rate state is read only inside the sky draw, never by the screen's composition.
+    // During the demo the clock's UI state is published at 10 Hz rather than recomposing the
+    // entire AR screen and triggering a fresh ephemeris calculation at display rate.
     val showcaseElapsed = remember { mutableDoubleStateOf(0.0) }
-    LaunchedEffect(com.alijafari.red.astronomy.ui.demo.Showcase.active) {
-        if (com.alijafari.red.astronomy.ui.demo.Showcase.active) {
+    val demoScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
+    val demoPlaying = com.alijafari.red.astronomy.ui.demo.Showcase.playing
+    var demoStartMs by remember { mutableLongStateOf(0L) }
+    var demoReverse by remember { mutableStateOf(false) }
+    LaunchedEffect(demoScene, demoPlaying) {
+        if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME && demoPlaying) {
             var start = 0L
+            var lastPublished = 0L
             while (true) {
                 withFrameNanos { now ->
                     if (start == 0L) start = now
-                    showcaseElapsed.doubleValue = (now - start) / 1_000_000_000.0
+                    val elapsed = (now - start) / 1_000_000_000.0
+                    showcaseElapsed.doubleValue = elapsed
+                    if (lastPublished == 0L || now - lastPublished >= 100_000_000L) {
+                        val direction = if (demoReverse) -1.0 else 1.0
+                        val simulated = demoStartMs + (elapsed * direction *
+                            com.alijafari.red.astronomy.ui.demo.ArDemoMotion.SIMULATED_MS_PER_SECOND).toLong()
+                        viewModel.setSimulatedTime(simulated)
+                        lastPublished = now
+                    }
                 }
             }
         }
@@ -633,8 +648,9 @@ fun CompassARScreen(
 
     // Smooth playback: advances from the latest state every frame, so a jump made while playing
     // (date picker, event shortcut) is adopted instead of being overwritten by a stale local clock.
-    LaunchedEffect(timeMachineState.mode, timeMachineState.isPlaying, timeMachineState.speed, timeMachineState.isReverse) {
-        if (timeMachineState.mode == TimeMachineMode.SIMULATION && timeMachineState.isPlaying) {
+    LaunchedEffect(timeMachineState.mode, timeMachineState.isPlaying, timeMachineState.speed, timeMachineState.isReverse, demoScene) {
+        if (demoScene != com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME &&
+            timeMachineState.mode == TimeMachineMode.SIMULATION && timeMachineState.isPlaying) {
             var lastFrameNanos = 0L
             var carryMs = 0.0
             var currentSimMs = timeMachineState.simulationTimeMs
@@ -730,6 +746,7 @@ fun CompassARScreen(
     val staticTargets = remember(allCatalog) { ArScreenSupport.staticTargets(allCatalog) }
     var starCatalog by remember { mutableStateOf<ArStarCatalog?>(null) }
     var constellationFigures by remember { mutableStateOf<List<ArConstellation>>(emptyList()) }
+    var starCatalogLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val loaded = withContext(Dispatchers.IO) {
             arBackground("Loading the star catalogue") { ArAssets.stars(context) to ArAssets.constellations(context) }
@@ -738,6 +755,7 @@ fun CompassARScreen(
             starCatalog = loaded.first
             constellationFigures = loaded.second
         }
+        starCatalogLoaded = true
     }
     val glyphCache = remember { ArGlyphCache(context) }
     DisposableEffect(glyphCache) { onDispose { glyphCache.release() } }
@@ -746,6 +764,11 @@ fun CompassARScreen(
     var skySnapshot by remember { mutableStateOf<ArSkySnapshot?>(null) }
     var skyLighting by remember { mutableStateOf<ArSkyLighting?>(null) }
     var arSatellites by remember { mutableStateOf<List<ArSatelliteInfo>>(emptyList()) }
+    // Frozen only for the short promotional demo; normal AR always uses the live worker.
+    var demoSnapshot by remember { mutableStateOf<ArSkySnapshot?>(null) }
+    var demoLighting by remember { mutableStateOf<ArSkyLighting?>(null) }
+    var demoSatellites by remember { mutableStateOf<List<ArSatelliteInfo>>(emptyList()) }
+    var demoAttitude by remember { mutableStateOf<DoubleArray?>(null) }
     // Declared with the sky model: a satellite picked in AR search must be fed back into the next
     // sky computation so it has a live place for the finder, even when it is not overhead.
     var selectedTarget by remember { mutableStateOf<CelestialObject?>(null) }
@@ -770,6 +793,10 @@ fun CompassARScreen(
     LaunchedEffect(Unit) {
         var last: ArSkyInputs? = null
         while (true) {
+            if (demoSnapshot != null) {
+                delay(100L)
+                continue
+            }
             val inputs = latestSkyInputs
             if (inputs == last) {
                 delay(16L)
@@ -1075,10 +1102,7 @@ fun CompassARScreen(
         val m = skyOrientation.rotationMatrix
         return if (isSensorActive && ArScreenSupport.isValidRotation(m)) ArScreenSupport.toDouble(m)
         else {
-            val pose = if (showcaseMotion && com.alijafari.red.astronomy.ui.demo.Showcase.active)
-                com.alijafari.red.astronomy.ui.demo.ShowcaseMotion.sky(showcaseElapsed.doubleValue)
-            else com.alijafari.red.astronomy.ui.demo.ShowcaseMotion.SkyPose(0.0, 0.0)
-            ArScreenSupport.manualAttitude(manualAzimuthOffset + pose.azimuth, manualPitchOffset + pose.altitude)
+            ArScreenSupport.manualAttitude(manualAzimuthOffset, manualPitchOffset)
         }
     }
 
@@ -1093,7 +1117,19 @@ fun CompassARScreen(
             val vfov = ArCameraModel.cameraVerticalFovDeg(width, height, displayRotationDegrees, cameraIntrinsics).coerceIn(45.0, 80.0)
             ArCameraModel.virtual(width, height, displayRotationDegrees, vfov, zoomFactor.toDouble().coerceIn(0.5, 12.0))
         }
-        model.setAttitude(currentAttitude(showcaseMotion))
+        val frozen = demoSnapshot
+        val frozenAttitude = demoAttitude
+        val attitude = if (showcaseMotion && frozen != null && frozenAttitude != null &&
+            demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
+            val direction = if (demoReverse) -1.0 else 1.0
+            com.alijafari.red.astronomy.ui.demo.ArDemoMotion.cameraInSnapshotFrame(
+                frozen.frame.enuFromTod, frozenAttitude,
+                showcaseElapsed.doubleValue * direction * com.alijafari.red.astronomy.ui.demo.ArDemoMotion.SIMULATED_MS_PER_SECOND
+            )
+        } else if (frozen != null && frozenAttitude != null &&
+            demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) frozenAttitude
+        else currentAttitude(showcaseMotion)
+        model.setAttitude(attitude)
         return model
     }
 
@@ -1123,20 +1159,6 @@ fun CompassARScreen(
 
     // Focus Mode Smart Panel State
     var activeExpandedPanel by remember { mutableStateOf<ArExpandedPanel?>(null) }
-    LaunchedEffect(com.alijafari.red.astronomy.ui.demo.Showcase.scene) {
-        if (com.alijafari.red.astronomy.ui.demo.Showcase.scene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
-            val previous = activeExpandedPanel
-            try {
-                activeExpandedPanel = ArExpandedPanel.TIME_MACHINE
-                withFrameNanos { }
-                com.alijafari.red.astronomy.ui.demo.Showcase.ready = true
-                kotlinx.coroutines.awaitCancellation()
-            } finally {
-                activeExpandedPanel = previous
-            }
-        }
-    }
-
     // AR Object Visibility Filters Persistence
     val prefs = arPrefs
     var filterStars by remember { mutableStateOf(prefs.getBoolean("filter_stars", true)) }
@@ -1267,6 +1289,45 @@ fun CompassARScreen(
     var glSkyFailed by remember { mutableStateOf(false) }
     var glSkyView by remember { mutableStateOf<ArSkyGlView?>(null) }
     val showSimulatedSky = !cameraLive
+
+    // The demo uses the already-selected observer and a stable virtual camera. Wait for the star
+    // catalogue, one coherent sky snapshot and the GL sky (or its fallback) before playback.
+    LaunchedEffect(demoScene) {
+        if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
+            val previousPanel = activeExpandedPanel
+            val previousCamera = isCameraEnabled
+            val previousAlignment = isAlignmentMode
+            try {
+                isAlignmentMode = false
+                demoAttitude = currentAttitude().copyOf()
+                demoReverse = timeMachineState.isReverse
+                isCameraEnabled = false
+                activeExpandedPanel = ArExpandedPanel.TIME_MACHINE
+                snapshotFlow {
+                    starCatalogLoaded && skySnapshot != null && skyLighting != null &&
+                        (starCatalog == null || skySnapshot?.stars === starCatalog) &&
+                        !isCameraEnabled && (glSkyReady || glSkyFailed)
+                }.first { it }
+                val snapshot = skySnapshot ?: return@LaunchedEffect
+                demoSnapshot = snapshot
+                demoLighting = skyLighting
+                demoSatellites = arSatellites
+                demoStartMs = snapshot.timeMs
+                showcaseElapsed.doubleValue = 0.0
+                withFrameNanos { }
+                com.alijafari.red.astronomy.ui.demo.Showcase.ready = true
+                kotlinx.coroutines.awaitCancellation()
+            } finally {
+                demoSnapshot = null
+                demoLighting = null
+                demoSatellites = emptyList()
+                demoAttitude = null
+                isCameraEnabled = previousCamera
+                isAlignmentMode = previousAlignment
+                activeExpandedPanel = previousPanel
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -1438,16 +1499,27 @@ fun CompassARScreen(
             // Guided 1-Point Alignment: clear sightline — hide all projected sky graphics.
             if (isAlignmentMode) return@Canvas
 
-            val snap = skySnapshot
+            val snap = demoSnapshot ?: skySnapshot
+            val frameLighting = if (demoSnapshot != null) demoLighting else skyLighting
+            val frameSatellites = if (demoSnapshot != null) demoSatellites else arSatellites
             val cam = buildCameraModel(canvasWidth, canvasHeight, showcaseMotion = true)
+            val horizonCam = if (demoSnapshot != null) buildCameraModel(canvasWidth, canvasHeight) else cam
 
             // Feed the GL sky with exactly the same virtual camera.
             val glView = glSkyView
             if (showSimulatedSky && glView != null && snap != null) {
-                val lighting = skyLighting
+                val lighting = frameLighting
                 if (lighting != null) glView.updateLighting(lighting)
-                val c2e = cam.cameraToEnuMatrix()
-                val e2g = M3.transpose(snap.frame.enuFromGcrs)
+                val c2e = horizonCam.cameraToEnuMatrix()
+                val snapshotToGcrs = M3.transpose(snap.frame.enuFromGcrs)
+                val e2g = if (demoSnapshot != null) {
+                    val direction = if (demoReverse) -1.0 else 1.0
+                    val inverseRotation = com.alijafari.red.astronomy.ui.demo.ArDemoMotion.inverseSkyRotation(
+                        snap.frame.enuFromTod,
+                        showcaseElapsed.doubleValue * direction * com.alijafari.red.astronomy.ui.demo.ArDemoMotion.SIMULATED_MS_PER_SECOND
+                    )
+                    M3.mul(snapshotToGcrs, inverseRotation)
+                } else snapshotToGcrs
                 glView.updateFrame(
                     ArSkyGlFrame(
                         camToEnu = FloatArray(9) { c2e[it].toFloat() },
@@ -1465,10 +1537,10 @@ fun CompassARScreen(
                     scope = this,
                     state = overlayState,
                     snapshot = snap,
-                    lighting = skyLighting,
+                    lighting = frameLighting,
                     camera = cam,
                     catalogue = allCatalog,
-                    satellites = arSatellites,
+                    satellites = frameSatellites,
                     glyphs = glyphCache,
                     opts = ArOverlayOptions(
                         cameraMode = cameraLive,
@@ -1493,7 +1565,8 @@ fun CompassARScreen(
                     ),
                     textMeasurer = textMeasurer,
                     fontFamily = canvasFontFamily,
-                    aimRadiusPx = 24f * density
+                    aimRadiusPx = 24f * density,
+                    horizonCamera = horizonCam
                 )
 
                 // Path of the active object: solid = past, dashed = future.
@@ -1620,7 +1693,7 @@ fun CompassARScreen(
         }
 
         // Layer 3: Arrow-Guided Finder Overlay (When an object is selected, remains visible during auto-hide)
-        (if (isAlignmentMode) null else finderData)?.let { finder ->
+        (if (isAlignmentMode || demoSnapshot != null) null else finderData)?.let { finder ->
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)

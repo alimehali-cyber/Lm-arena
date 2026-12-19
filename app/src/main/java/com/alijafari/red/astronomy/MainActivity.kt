@@ -251,7 +251,7 @@ class MainActivity : ComponentActivity() {
                         }.first { it }
                         com.alijafari.red.astronomy.ui.demo.Showcase.playing = true
                         if (showcaseScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
-                            viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_6H)
+                            viewModel.setTimeMachineSpeed(com.alijafari.red.astronomy.domain.TimeSimulationSpeed.SPEED_1H)
                             viewModel.setTimeMachinePlaying(true)
                         }
                         delay(com.alijafari.red.astronomy.ui.demo.ShowcasePlan.FEATURE_DURATION_MS)

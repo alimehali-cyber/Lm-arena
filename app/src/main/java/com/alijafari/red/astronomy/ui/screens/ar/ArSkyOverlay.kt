@@ -132,7 +132,8 @@ object ArSkyOverlay {
         opts: ArOverlayOptions,
         textMeasurer: TextMeasurer,
         fontFamily: FontFamily,
-        aimRadiusPx: Float
+        aimRadiusPx: Float,
+        horizonCamera: ArCameraModel = camera
     ) {
         state.items.clear()
         state.aimed = null
@@ -148,7 +149,7 @@ object ArSkyOverlay {
         scope.drawIntoCanvas { canvas ->
             val nc = canvas.nativeCanvas
             if (opts.showConstellations) drawConstellations(nc, state, snapshot, camera, constellations, opts, darkness, w, h)
-            drawHorizon(nc, state, camera, opts, w, h)
+            drawHorizon(nc, state, horizonCamera, opts, w, h)
             if (opts.showDeepSky) drawDeepSky(nc, state, snapshot, lighting, camera, catalogue, glyphs, opts, w, h)
             if (opts.showStars && stars != null) drawStars(nc, state, snapshot, lighting, camera, stars, glyphs, opts, w, h)
             drawBodies(nc, state, snapshot, lighting, camera, catalogue, glyphs, opts, w, h)
