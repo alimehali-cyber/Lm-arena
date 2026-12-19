@@ -589,7 +589,7 @@ fun CompassARScreen(
     var manualAzimuthOffset by remember { mutableStateOf(0.0) }
     var manualPitchOffset by remember { mutableStateOf(20.0) }
     // Frame-rate state is read only inside the sky draw, never by the screen's composition.
-    // During the demo the clock's UI state is published at 10 Hz rather than recomposing the
+    // During the demo the clock's UI state is published at 4 Hz rather than recomposing the
     // entire AR screen and triggering a fresh ephemeris calculation at display rate.
     val showcaseElapsed = remember { mutableDoubleStateOf(0.0) }
     val demoScene = com.alijafari.red.astronomy.ui.demo.Showcase.scene
@@ -605,7 +605,7 @@ fun CompassARScreen(
                     if (start == 0L) start = now
                     val elapsed = (now - start) / 1_000_000_000.0
                     showcaseElapsed.doubleValue = elapsed
-                    if (lastPublished == 0L || now - lastPublished >= 100_000_000L) {
+                    if (lastPublished == 0L || now - lastPublished >= 250_000_000L) {
                         val delta = com.alijafari.red.astronomy.ui.demo.ArDemoMotion.simulatedDeltaMs(elapsed, demoReverse, demoStartMs)
                         val simulated = demoStartMs + delta.toLong()
                         viewModel.setSimulatedTime(simulated)
