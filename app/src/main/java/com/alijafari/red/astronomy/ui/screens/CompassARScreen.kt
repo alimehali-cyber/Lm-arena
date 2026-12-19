@@ -995,7 +995,9 @@ fun CompassARScreen(
     var searchResults by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
     // Keyed on a minute bucket, not on `jd` itself: the live clock changes `jd` every second, which
     // would restart (and re-run) an expensive search once per keystroke-free second.
-    LaunchedEffect(searchQuery, observerLat, observerLon, arSatellites.isNotEmpty(), activeTimeMs / 60_000L) {
+    LaunchedEffect(searchQuery, observerLat, observerLon, arSatellites.isNotEmpty(),
+        if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) 0L else activeTimeMs / 60_000L, demoScene) {
+        if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) return@LaunchedEffect
         val query = searchQuery.trim()
         if (query.isEmpty()) {
             searchResults = emptyList()
@@ -1239,7 +1241,10 @@ fun CompassARScreen(
 
     // Path of the active object (apparent, for this observer), computed in the background.
     var orbitPaths by remember { mutableStateOf(Pair(emptyList<CoordinateEngine.Horizontal>(), emptyList<CoordinateEngine.Horizontal>())) }
-    LaunchedEffect(activeOrbitObject?.id, activeTimeMs / 60_000L, observerGridKey) {
+    LaunchedEffect(activeOrbitObject?.id,
+        if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) 0L else activeTimeMs / 60_000L,
+        observerGridKey, demoScene) {
+        if (demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) return@LaunchedEffect
         val target = activeOrbitObject
         if (target == null) {
             orbitPaths = Pair(emptyList(), emptyList())
@@ -2600,7 +2605,8 @@ fun CompassARScreen(
         // Tap Information Card Overlay
         val activeTappedObj = tappedObject
         AnimatedVisibility(
-            visible = activeTappedObj != null && !isAlignmentMode,
+            visible = activeTappedObj != null && !isAlignmentMode &&
+                demoScene != com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME,
             enter = fadeIn(animationSpec = tween(250)) + scaleIn(animationSpec = tween(250), initialScale = 0.85f),
             exit = fadeOut(animationSpec = tween(200)) + scaleOut(animationSpec = tween(200), targetScale = 0.85f)
         ) {
@@ -2800,7 +2806,8 @@ fun CompassARScreen(
             }
         }
 
-        if (expandedLabelCluster.isNotEmpty() && !isAlignmentMode) {
+        if (expandedLabelCluster.isNotEmpty() && !isAlignmentMode &&
+            demoScene != com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
             ClusterSelectionMenu(
                 title = stringResource(R.string.ar_cluster_title),
                 objects = expandedLabelCluster,
