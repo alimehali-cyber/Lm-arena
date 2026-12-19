@@ -606,9 +606,8 @@ fun CompassARScreen(
                     val elapsed = (now - start) / 1_000_000_000.0
                     showcaseElapsed.doubleValue = elapsed
                     if (lastPublished == 0L || now - lastPublished >= 100_000_000L) {
-                        val direction = if (demoReverse) -1.0 else 1.0
-                        val simulated = demoStartMs + (elapsed * direction *
-                            com.alijafari.red.astronomy.ui.demo.ArDemoMotion.SIMULATED_MS_PER_SECOND).toLong()
+                        val delta = com.alijafari.red.astronomy.ui.demo.ArDemoMotion.simulatedDeltaMs(elapsed, demoReverse, demoStartMs)
+                        val simulated = demoStartMs + delta.toLong()
                         viewModel.setSimulatedTime(simulated)
                         lastPublished = now
                     }
@@ -1121,10 +1120,11 @@ fun CompassARScreen(
         val frozenAttitude = demoAttitude
         val attitude = if (showcaseMotion && frozen != null && frozenAttitude != null &&
             demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
-            val direction = if (demoReverse) -1.0 else 1.0
+            val delta = com.alijafari.red.astronomy.ui.demo.ArDemoMotion.simulatedDeltaMs(
+                showcaseElapsed.doubleValue, demoReverse, demoStartMs
+            )
             com.alijafari.red.astronomy.ui.demo.ArDemoMotion.cameraInSnapshotFrame(
-                frozen.frame.enuFromTod, frozenAttitude,
-                showcaseElapsed.doubleValue * direction * com.alijafari.red.astronomy.ui.demo.ArDemoMotion.SIMULATED_MS_PER_SECOND
+                frozen.frame.enuFromTod, frozenAttitude, delta
             )
         } else if (frozen != null && frozenAttitude != null &&
             demoScene == com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) frozenAttitude
@@ -1513,10 +1513,11 @@ fun CompassARScreen(
                 val c2e = horizonCam.cameraToEnuMatrix()
                 val snapshotToGcrs = M3.transpose(snap.frame.enuFromGcrs)
                 val e2g = if (demoSnapshot != null) {
-                    val direction = if (demoReverse) -1.0 else 1.0
+                    val delta = com.alijafari.red.astronomy.ui.demo.ArDemoMotion.simulatedDeltaMs(
+                        showcaseElapsed.doubleValue, demoReverse, demoStartMs
+                    )
                     val inverseRotation = com.alijafari.red.astronomy.ui.demo.ArDemoMotion.inverseSkyRotation(
-                        snap.frame.enuFromTod,
-                        showcaseElapsed.doubleValue * direction * com.alijafari.red.astronomy.ui.demo.ArDemoMotion.SIMULATED_MS_PER_SECOND
+                        snap.frame.enuFromTod, delta
                     )
                     M3.mul(snapshotToGcrs, inverseRotation)
                 } else snapshotToGcrs
@@ -3001,7 +3002,8 @@ fun CompassARScreen(
 
         // Layer 9: Automatic / Manual Figure-8 Sensor Calibration window. Once shown it stays open
         // (latched) until the user closes it, whatever the live calibration state does meanwhile.
-        if (showManualSensorPrompt || autoCalibrationWindowOpen) {
+        if ((showManualSensorPrompt || autoCalibrationWindowOpen) &&
+            demoScene != com.alijafari.red.astronomy.ui.demo.ShowcaseScene.TIME) {
             ARSensorCalibrationDialog(
                 calibrationState = calibrationState,
                 isFa = isFa,

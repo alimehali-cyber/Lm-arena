@@ -4,6 +4,7 @@ import com.alijafari.red.astronomy.ar.core.ArObserver
 import com.alijafari.red.astronomy.ar.core.ArSkyFrame
 import com.alijafari.red.astronomy.ar.core.ArTimeScales
 import com.alijafari.red.astronomy.ar.core.M3
+import com.alijafari.red.astronomy.domain.TimeMachineState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,5 +35,17 @@ class ArDemoMotionTest {
             val moved = M3.mulTVec(camera, original)
             assertTrue("latitude $latitude", (0..2).all { abs(moved[it] - expected[it]) < 0.0001 })
         }
+    }
+
+    @Test fun demoEasesInAndOutAndRespectsTimeBounds() {
+        val start = 1_735_689_600_000L
+        val delta = { t: Double -> ArDemoMotion.simulatedDeltaMs(t, false, start) }
+        assertEquals(0.0, delta(-1.0), 0.0)
+        assertEquals(5_400_000.0, delta(1.5), 0.001)
+        assertEquals(10_800_000.0, delta(3.0), 0.001)
+        assertEquals(delta(3.0), delta(4.0), 0.0)
+        assertEquals(-delta(1.5), ArDemoMotion.simulatedDeltaMs(1.5, true, start), 0.001)
+        assertTrue(delta(0.01) < delta(1.51) - delta(1.5))
+        assertEquals(1_000.0, ArDemoMotion.simulatedDeltaMs(3.0, false, TimeMachineState.MAX_TIMESTAMP_MS - 1_000), 0.001)
     }
 }
