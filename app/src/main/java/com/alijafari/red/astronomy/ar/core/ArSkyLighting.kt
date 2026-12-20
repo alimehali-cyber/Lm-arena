@@ -2,12 +2,14 @@ package com.alijafari.red.astronomy.ar.core
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
+import kotlin.math.sin
 
 /**
  * Sky light for one instant: the sky-view LUTs lit by the Sun and by the Moon, the dark-sky
@@ -50,37 +52,84 @@ class ArSkyLighting(
     fun magArcsec2At(e: Double, n: Double, u: Double): Double = SkyRenderModel.luminanceToMagArcsec2(luminanceAt(e, n, u))
 
     /**
-     * Display sRGB (0..1 per channel) of the sky towards an apparent ENU direction, Milky Way excluded,
-     * computed exactly as the GL sky shader does (sky-view LUTs, airglow + light pollution, dark
-     * landscape below the horizon, same exposure, Purkinje shift and tone curve). Used by the Canvas
-     * fallback when OpenGL ES 3 is unavailable. [tmp] is scratch space (3 doubles).
+     * Display sRGB (0..1 per channel) of the sky towards an apparent ENU direction, computed exactly
+     * as the GL sky shader does (sky-view LUTs, airglow + zodiacal light, the landscape below the
+     * ridgeline, same exposure, Purkinje shift and tone curve). Used by the Canvas fallback when
+     * OpenGL ES 3 is unavailable and to composite the Moon against the simulated sky. [tmp] is
+     * scratch space (3 doubles). Pass [enuToGcrs] (row-major ENU→GCRS, as [ArSkyGlFrame.enuToGcrs])
+     * to get the zodiacal cone at its true place; without the matrix the cone is skipped.
      */
-    fun displayColorAt(e: Double, n: Double, u: Double, out: DoubleArray, tmp: DoubleArray = DoubleArray(3)) {
+    fun displayColorAt(
+        e: Double, n: Double, u: Double, out: DoubleArray,
+        tmp: DoubleArray = DoubleArray(3), enuToGcrs: DoubleArray? = null
+    ) {
         val elev = asin(u.coerceIn(-1.0, 1.0))
         val az = atan2(e, n)
-        if (elev >= 0.0) {
+        if (elev >= ArTerrain.ridgeHeightRad(az)) {
             lutLookup(sunLut, elev, az - sunAzRad, tmp)
             out[0] = tmp[0]; out[1] = tmp[1]; out[2] = tmp[2]
             if (moonScale > 0.0) {
                 lutLookup(moonLut, elev, az - moonAzRad, tmp)
                 out[0] += tmp[0] * moonScale; out[1] += tmp[1] * moonScale; out[2] += tmp[2] * moonScale
             }
-            val nb = SkyRenderModel.nightBackgroundLuminance(Math.toDegrees(elev), bortle, zenithTransmittance[1])
+            val altDeg = Math.toDegrees(elev)
+            val nb = SkyRenderModel.nightBackgroundLuminance(altDeg, bortle, zenithTransmittance[1])
             out[0] += nb; out[1] += nb; out[2] += nb * 1.08
+            // Airglow structure (the green O I layer of long exposures), as the GL sky draws it.
+            val ag = 0.10 * airglowStructure(altDeg, cos(az), sin(az)) *
+                SkyRenderModel.magArcsec2ToLuminance(SkyRenderModel.NATURAL_ZENITH_MAG_ARCSEC2)
+            out[0] += ag * 0.62; out[1] += ag; out[2] += ag * 0.86
+            if (enuToGcrs != null) {
+                zodiacal(e, n, u, enuToGcrs, tmp)
+                out[0] += tmp[0]; out[1] += tmp[1]; out[2] += tmp[2]
+            }
         } else {
+            // Landscape: the near-horizon sky it stands against, strongly dimmed, then ridged
+            // silhouettes, aerial perspective and surface shading (ArTerrain.shadeGround).
             val h0 = Math.toRadians(0.5)
             lutLookup(sunLut, h0, az - sunAzRad, tmp)
-            out[0] = tmp[0]; out[1] = tmp[1]; out[2] = tmp[2]
+            val skyH = doubleArrayOf(tmp[0], tmp[1], tmp[2])
             if (moonScale > 0.0) {
                 lutLookup(moonLut, h0, az - moonAzRad, tmp)
-                out[0] += tmp[0] * moonScale; out[1] += tmp[1] * moonScale; out[2] += tmp[2] * moonScale
+                skyH[0] += tmp[0] * moonScale; skyH[1] += tmp[1] * moonScale; skyH[2] += tmp[2] * moonScale
             }
             val nb = SkyRenderModel.nightBackgroundLuminance(0.5, bortle, zenithTransmittance[1])
             val depth = (-elev / Math.toRadians(25.0)).coerceIn(0.0, 1.0)
             val g = GROUND_GAIN * (1.0 - 0.75 * depth)
-            out[0] = (out[0] + nb) * g; out[1] = (out[1] + nb) * g; out[2] = (out[2] + nb) * g
+            val base = doubleArrayOf((skyH[0] + nb) * g, (skyH[1] + nb) * g, (skyH[2] + nb) * g)
+            ArTerrain.shadeGround(az, elev, base, skyH, out)
         }
         SkyRenderModel.toneMap(out[0], out[1], out[2], adaptLuminance, out)
+    }
+
+    /** Airglow structure (O I 557.7 nm layer), mirroring the GLSL airglowStructure. */
+    private fun airglowStructure(altDeg: Double, qx: Double, qy: Double): Double {
+        val band = exp(-Math.pow((altDeg - 12.0) / 11.0, 2.0))
+        return band * (0.55 + 0.75 * ArTerrain.vnoise(qx * 2.2 + 8.0, qy * 2.2 + 8.0 + altDeg * 0.35))
+    }
+
+    /**
+     * Zodiacal light (cd/m² per channel) towards an apparent ENU direction, mirroring the GLSL
+     * zodiacal(): a warm cone along the ecliptic, strongest towards the Sun, only under a dark sky.
+     */
+    private fun zodiacal(e: Double, n: Double, u: Double, enuToGcrs: DoubleArray, out: DoubleArray) {
+        val g = M3.mulVec(enuToGcrs, doubleArrayOf(e, n, u))
+        val ce = cos(sunElevRad); val se = sin(sunElevRad)
+        val gsun = M3.mulVec(
+            enuToGcrs,
+            doubleArrayOf(sin(sunAzRad) * ce, cos(sunAzRad) * ce, se)
+        )
+        // North ecliptic pole in GCRS (J2000): (0, −sin ε, cos ε), ε = 23.4392911°.
+        val beta = asin((g[1] * -0.39777716 + g[2] * 0.91748214).coerceIn(-1.0, 1.0))
+        val psi = acos((g[0] * gsun[0] + g[1] * gsun[1] + g[2] * gsun[2]).coerceIn(-1.0, 1.0))
+        val lat = exp(-abs(beta) / Math.toRadians(11.0))
+        val lon = Math.pow(Math.toRadians(90.0) / max(psi, Math.toRadians(22.0)), 1.1)
+        val t = ((sunElevRad - Math.toRadians(-9.0)) / (Math.toRadians(-2.0) - Math.toRadians(-9.0)))
+            .coerceIn(0.0, 1.0)
+        val vis = 1.0 - t * t * (3.0 - 2.0 * t)
+        val lum = SkyRenderModel.magArcsec2ToLuminance(SkyRenderModel.NATURAL_ZENITH_MAG_ARCSEC2) *
+            0.5 * lat * lon * vis
+        out[0] = lum * 1.06; out[1] = lum; out[2] = lum * 0.86
     }
 
     companion object {

@@ -264,9 +264,15 @@ private data class ArSkyInputs(
     val observer: ArObserver,
     val stars: ArStarCatalog?,
     val figures: List<ArConstellation>,
-    val bortle: Int,
     val focusedSatelliteId: String?,
 )
+
+/**
+ * Bortle class 1 — a sky with no artificial light dome at all. The camera-off placeholder is
+ * rendered as the real, light-pollution-free night sky (its art direction), regardless of the
+ * site's Bortle setting, which belongs to the forecasts and the home sky scenes.
+ */
+private const val PRISTINE_BORTLE = 1
 
 private fun calibrationLabel(state: CalibrationState, isFa: Boolean): String = when (state) {
     CalibrationState.EXCELLENT -> if (isFa) "عالی" else "Excellent"
@@ -356,7 +362,6 @@ fun CompassARScreen(
     val orientationProvider = remember { OrientationProvider(context) }
     val skyOrientation by orientationProvider.orientation.collectAsState()
     val calibrationState by orientationProvider.calibrationState.collectAsState()
-    val magneticInterferenceDetected by orientationProvider.magneticInterference.collectAsState()
     val sensorStatus by orientationProvider.status.collectAsState()
     val atmosphereReading by orientationProvider.atmosphere.collectAsState()
     val arCalibrationOffsets by ARCalibrationManager.calibrationFlow.collectAsState()
@@ -748,8 +753,7 @@ fun CompassARScreen(
         selectedTarget?.id?.startsWith("norad_") == true
     val focusedSatelliteId = if (isSatelliteTarget) selectedTarget?.id else uiState.selectedTargetObject?.id
     val latestSkyInputs by rememberUpdatedState(
-        ArSkyInputs(activeTimeMs, observerForSky, starCatalog, constellationFigures, uiState.bortleClass,
-            focusedSatelliteId)
+        ArSkyInputs(activeTimeMs, observerForSky, starCatalog, constellationFigures, focusedSatelliteId)
     )
     // One long-lived worker computes the sky from the latest inputs whenever they change. In-flight
     // work is never cancelled, so fast time-machine playback still advances the sky continuously.
@@ -777,9 +781,13 @@ fun CompassARScreen(
                         val snap = ArSkySceneComputer.compute(
                             inputs.timeMs, obs, inputs.stars, inputs.figures, staticTargets, satMap, builder.atmosphereModel, satPrev10sMap
                         )
+                        // The camera-off placeholder sky is art-directed as the real,
+                        // light-pollution-free night sky (the NASA-style reference): no artificial
+                        // light dome — just airglow, zodiacal light and the Milky Way. Star limits
+                        // come from the same sky through ArSkyLighting, so both see the same eye.
                         val light = builder.build(
                             snap.sun.placed.enu, snap.moon.placed.enu,
-                            snap.moon.glyph?.phaseAngleDeg ?: 90.0, obs.heightM, inputs.bortle
+                            snap.moon.glyph?.phaseAngleDeg ?: 90.0, obs.heightM, PRISTINE_BORTLE
                         )
                         Triple(snap, light, sats)
                     }
@@ -1282,7 +1290,11 @@ fun CompassARScreen(
         if (showSimulatedSky) {
             val lighting = skyLighting
             if (lighting != null && (!glSkyReady || glSkyFailed)) {
-                SimulatedSkyFallback(lighting = lighting, cameraModel = composeCameraModel)
+                SimulatedSkyFallback(
+                    lighting = lighting,
+                    cameraModel = composeCameraModel,
+                    enuFromGcrs = skySnapshot?.frame?.enuFromGcrs
+                )
             }
             if (!glSkyFailed) {
                 AndroidView(
@@ -1461,7 +1473,7 @@ fun CompassARScreen(
                     ),
                     textMeasurer = textMeasurer,
                     fontFamily = canvasFontFamily,
-                    aimRadiusPx = 24f * density
+                    aimRadiusPx = 10f * density
                 )
 
                 // Path of the active object: solid = past, dashed = future.
@@ -1491,16 +1503,15 @@ fun CompassARScreen(
                 }
             }
 
-            // Centre reticle (its inner ring is also the aim radius used above).
-            val ring = 24f * density
-            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.8f * density))
-            drawCircle(color = Color.White.copy(alpha = 0.3f), radius = ring * 1.7f, center = Offset(centerX, centerY), style = Stroke(width = 1f * density))
-            val t0 = ring * 1.25f
-            val t1 = ring * 0.72f
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX - t0, centerY), Offset(centerX - t1, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX + t1, centerY), Offset(centerX + t0, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY - t0), Offset(centerX, centerY - t1), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY + t1), Offset(centerX, centerY + t0), strokeWidth = 1.4f * density)
+            // The selector bullseye: a premium, minimal aim mark — a pinpoint inside two hairline
+            // rings, far smaller than a generic crosshair. The accent ring follows the theme, the
+            // optical ink is pinned white over any imagery (camera or simulated sky), and the outer
+            // ring is the aim radius handed to the overlay above.
+            val ring = 6.5f * density
+            val ring2 = 10f * density
+            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.1f * density))
+            drawCircle(color = Color.White.copy(alpha = 0.22f), radius = ring2, center = Offset(centerX, centerY), style = Stroke(width = 0.75f * density))
+            drawCircle(color = Color.White.copy(alpha = 0.85f), radius = 1.1f * density, center = Offset(centerX, centerY))
         }
 
         // No GPS status is overlaid on the canvas any more: locator accuracy / staleness belongs to
@@ -1523,16 +1534,6 @@ fun CompassARScreen(
             )
         }
 
-        if (magneticInterferenceDetected && !isAlignmentMode) {
-            MagneticInterferenceBanner(
-                text = stringResource(R.string.ar_magnetic_interference),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsAndCutoutPadding()
-                    .padding(top = if (isCameraPermanentlyDenied() && !cameraBannerDismissed) 206.dp else 136.dp, start = 16.dp, end = 16.dp)
-            )
-        }
-
         if (recalibrationDecision.shouldPrompt && !recalibrationPromptDismissedThisSession && !isAlignmentMode) {
             RecalibrationSuggestionBanner(
                 title = stringResource(R.string.ar_recalibration_title),
@@ -1546,45 +1547,8 @@ fun CompassARScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsAndCutoutPadding()
-                    .padding(top = 176.dp, start = 16.dp, end = 16.dp)
+                    .padding(top = if (isCameraPermanentlyDenied() && !cameraBannerDismissed) 206.dp else 136.dp, start = 16.dp, end = 16.dp)
             )
-        }
-
-        // Auto-Hide Restoration Pill
-        AnimatedVisibility(
-            visible = !isControlsVisible && !isAlignmentMode,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsAndCutoutPadding()
-                .padding(top = 12.dp)
-        ) {
-            RedSurface(
-                onClick = { resetControlsTimer() },
-                shape = CircleShape,
-                color = chrome.fill,
-                border = BorderStroke(1.dp, chrome.accent.copy(alpha = 0.45f)),
-                elevation = RedElevation.popover
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.TouchApp,
-                        contentDescription = null,
-                        tint = chrome.accent,
-                        modifier = Modifier.size(RedIconSize.xs)
-                    )
-                    Text(
-                        text = if (isFa) "لمس کنید تا ابزارها ظاهر شوند" else "Tap screen to show controls",
-                        style = RedTypographyTokens.badge,
-                        color = chrome.textPrimary
-                    )
-                }
-            }
         }
 
         // Layer 3: Arrow-Guided Finder Overlay (When an object is selected, remains visible during auto-hide)
@@ -2959,7 +2923,7 @@ private fun TelemetryDetailRow(label: String, health: ArSubsystemHealth, isFa: B
  *
  * It used to be its own navy panel with a literal red border; it is the chrome's own banner now
  * ([ChromeBanner]) in the danger tone, so its fill, its radius, its icon size and its action all
- * match the magnetic-interference and recalibration banners next to it.
+ * match the recalibration banner next to it.
  */
 @Composable
 private fun PermissionBlockedBanner(
@@ -2977,17 +2941,6 @@ private fun PermissionBlockedBanner(
         actionLabel = actionText,
         onAction = onOpenSettings,
         onDismiss = onDismiss
-    )
-}
-
-/** The compass-interference banner: the same banner, in the warning tone. */
-@Composable
-private fun MagneticInterferenceBanner(text: String, modifier: Modifier = Modifier) {
-    ChromeBanner(
-        text = text,
-        modifier = modifier,
-        icon = Icons.Default.WarningAmber,
-        tone = ChromeTone.WARNING
     )
 }
 

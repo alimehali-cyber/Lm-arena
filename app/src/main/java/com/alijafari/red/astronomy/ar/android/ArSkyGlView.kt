@@ -53,9 +53,9 @@ class ArSkyGlFrame(
 
 /**
  * The AR sky shown when the camera is off: physically based atmosphere (spectral sky-view LUTs lit by
- * the Sun and the Moon), airglow and light pollution, the NASA SVS Milky Way at its true place of date
- * (refraction and extinction applied), a dark landscape below the horizon, and the same tone mapping
- * the Canvas glyphs are exposed with.
+ * the Sun and the Moon), airglow and zodiacal light, the NASA SVS Milky Way at its true place of date
+ * (refraction and extinction applied), a layered landscape below the horizon silhouette (see
+ * ArTerrain), and the same tone mapping the Canvas glyphs are exposed with.
  *
  * GLES 3.0 on its own handler thread, drawn on demand; any GL failure reports `false` through
  * [onStatusChanged] and the screen falls back to its Canvas gradient.
@@ -342,6 +342,7 @@ class ArSkyGlView(context: Context) : TextureView(context), TextureView.SurfaceT
                 GLES30.glUniform1f(u("uMoonScale"), l.moonScale.toFloat())
                 GLES30.glUniform1f(u("uLutScale"), LUT_SCALE)
                 GLES30.glUniform1f(u("uSunAz"), l.sunAzRad.toFloat())
+                GLES30.glUniform1f(u("uSunElev"), l.sunElevRad.toFloat())
                 GLES30.glUniform1f(u("uMoonAz"), l.moonAzRad.toFloat())
                 GLES30.glUniform1f(u("uMwReady"), if (mwTex != 0) 1f else 0f)
                 val texelsPerPixel = (mwWidth / (2.0 * PI)) / f

@@ -144,7 +144,14 @@ class ArSkyOverlayDrawTest {
                             aimRadiusPx = 24f * density.density
                         )
                     }
-                    if (snap === full) assertTrue("nothing was drawn looking at az=$az alt=$alt", state.items.isNotEmpty())
+                    if (snap === full && (cameraMode || alt > 2.0)) {
+                        // Above the placeholder landscape a populated snapshot must draw — and in
+                        // camera mode too, where below-horizon bodies keep their faint ghost. Looking
+                        // into the landscape itself (simulated sky, below the horizon) draws no items
+                        // on purpose: the terrain hides what is behind its ridgeline, so at night the
+                        // below-horizon Sun sets behind the mountains instead of ghosting over them.
+                        assertTrue("nothing was drawn looking at az=$az alt=$alt", state.items.isNotEmpty())
+                    }
                 }
             }
         } finally {

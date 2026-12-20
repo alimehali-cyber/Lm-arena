@@ -14,21 +14,29 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import com.alijafari.red.astronomy.ar.core.ArCameraModel
 import com.alijafari.red.astronomy.ar.core.ArSkyLighting
+import com.alijafari.red.astronomy.ar.core.M3
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
  * Canvas rendition of the AR sky for devices without OpenGL ES 3 (and for the instant before the GL
- * sky shows its first frame): the same physically based sky colours as the GL shader
- * ([ArSkyLighting.displayColorAt]), evaluated on a coarse grid through the same virtual camera and
- * drawn with bilinear filtering — the sky is smooth at that scale. The Milky Way is GL-only.
+ * sky shows its first frame): the same physically based sky as the GL shader
+ * ([ArSkyLighting.displayColorAt] — airglow, zodiacal light and the ridged landscape of ArTerrain),
+ * evaluated on a coarse grid through the same virtual camera and drawn with bilinear filtering — the
+ * sky is smooth at that scale. The Milky Way is GL-only.
  */
 @Composable
-fun SimulatedSkyFallback(lighting: ArSkyLighting, cameraModel: ArCameraModel?) {
+fun SimulatedSkyFallback(
+    lighting: ArSkyLighting,
+    cameraModel: ArCameraModel?,
+    enuFromGcrs: DoubleArray? = null
+) {
     val holder = remember { FallbackBuffers() }
     DisposableEffect(holder) {
         onDispose { holder.release() }
     }
+    // Row-major ENU→GCRS for the zodiacal light, exactly as the GL sky receives it.
+    val e2g = remember(enuFromGcrs) { enuFromGcrs?.let { M3.transpose(it) } }
     Canvas(modifier = Modifier.fillMaxSize()) {
         val cam = cameraModel
         val w = size.width
@@ -38,7 +46,7 @@ fun SimulatedSkyFallback(lighting: ArSkyLighting, cameraModel: ArCameraModel?) {
             return@Canvas
         }
         val gw = GRID_WIDTH
-        val gh = (gw * h / w).roundToInt().coerceIn(8, 160)
+        val gh = (gw * h / w).roundToInt().coerceIn(8, 220)
         val bmp = holder.bitmap(gw, gh)
         val pixels = holder.pixels(gw * gh)
         val c2e = cam.cameraToEnuMatrix(holder.matrix)
@@ -55,10 +63,12 @@ fun SimulatedSkyFallback(lighting: ArSkyLighting, cameraModel: ArCameraModel?) {
                 var u = c2e[6] * x + c2e[7] * y + c2e[8]
                 val norm = sqrt(e * e + n * n + u * u)
                 e /= norm; n /= norm; u /= norm
-                lighting.displayColorAt(e, n, u, out, tmp)
-                val r = (out[0] * 255.0).roundToInt().coerceIn(0, 255)
-                val g = (out[1] * 255.0).roundToInt().coerceIn(0, 255)
-                val b = (out[2] * 255.0).roundToInt().coerceIn(0, 255)
+                lighting.displayColorAt(e, n, u, out, tmp, e2g)
+                // Triangular dither against banding in the dark gradients (the GL sky's, in miniature).
+                val d = (holder.dither(i, j) + holder.dither(i + 977, j + 613) - 1.0)
+                val r = (out[0] * 255.0 + d).roundToInt().coerceIn(0, 255)
+                val g = (out[1] * 255.0 + d).roundToInt().coerceIn(0, 255)
+                val b = (out[2] * 255.0 + d).roundToInt().coerceIn(0, 255)
                 pixels[j * gw + i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
             }
         }
@@ -68,7 +78,7 @@ fun SimulatedSkyFallback(lighting: ArSkyLighting, cameraModel: ArCameraModel?) {
     }
 }
 
-private const val GRID_WIDTH = 48
+private const val GRID_WIDTH = 96
 
 private class FallbackBuffers {
     private var bmp: Bitmap? = null
@@ -89,6 +99,12 @@ private class FallbackBuffers {
     fun pixels(n: Int): IntArray {
         if (px.size != n) px = IntArray(n)
         return px
+    }
+
+    /** Cheap deterministic hash in [0, 1] for the per-cell dither. */
+    fun dither(i: Int, j: Int): Double {
+        val n = (i * 15731 + j * 789221 + 1376312589) and 0x7fffffff
+        return (n % 1024) / 1023.0
     }
 
     fun release() {
