@@ -21,7 +21,8 @@ import kotlin.math.sqrt
  * Canvas rendition of the AR sky for devices without OpenGL ES 3 (and for the instant before the GL
  * sky shows its first frame): the same physically based sky colours as the GL shader
  * ([ArSkyLighting.displayColorAt]), evaluated on a coarse grid through the same virtual camera and
- * drawn with bilinear filtering — the sky is smooth at that scale. The Milky Way is GL-only.
+ * drawn with bilinear filtering — the sky, the airglow veil and the ridge silhouette are smooth at
+ * that scale. The Milky Way is GL-only.
  */
 @Composable
 fun SimulatedSkyFallback(lighting: ArSkyLighting, cameraModel: ArCameraModel?) {
@@ -68,7 +69,9 @@ fun SimulatedSkyFallback(lighting: ArSkyLighting, cameraModel: ArCameraModel?) {
     }
 }
 
-private const val GRID_WIDTH = 48
+// Wide enough that the ridge silhouette and the ground texture survive the bilinear upscale to
+// the screen; the GL sky draws the same model per-pixel on every device that has OpenGL ES 3.
+private const val GRID_WIDTH = 96
 
 private class FallbackBuffers {
     private var bmp: Bitmap? = null

@@ -135,6 +135,13 @@ enum class ArExpandedPanel {
     SEARCH, TIME_MACHINE, FILTERS, SENSORS
 }
 
+/**
+ * Radius of the centre selector reticle in dp. The same value is the aim radius the overlay uses to
+ * decide which object sits "in the selector", so the ring the eye sees and the ring the engine aims
+ * with can never drift apart.
+ */
+private const val SELECTOR_RING_DP = 15f
+
 private fun formatObjectDistance(
     obj: CelestialObject,
     isFa: Boolean,
@@ -356,7 +363,6 @@ fun CompassARScreen(
     val orientationProvider = remember { OrientationProvider(context) }
     val skyOrientation by orientationProvider.orientation.collectAsState()
     val calibrationState by orientationProvider.calibrationState.collectAsState()
-    val magneticInterferenceDetected by orientationProvider.magneticInterference.collectAsState()
     val sensorStatus by orientationProvider.status.collectAsState()
     val atmosphereReading by orientationProvider.atmosphere.collectAsState()
     val arCalibrationOffsets by ARCalibrationManager.calibrationFlow.collectAsState()
@@ -1461,7 +1467,7 @@ fun CompassARScreen(
                     ),
                     textMeasurer = textMeasurer,
                     fontFamily = canvasFontFamily,
-                    aimRadiusPx = 24f * density
+                    aimRadiusPx = SELECTOR_RING_DP * density
                 )
 
                 // Path of the active object: solid = past, dashed = future.
@@ -1491,16 +1497,20 @@ fun CompassARScreen(
                 }
             }
 
-            // Centre reticle (its inner ring is also the aim radius used above).
-            val ring = 24f * density
-            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.8f * density))
-            drawCircle(color = Color.White.copy(alpha = 0.3f), radius = ring * 1.7f, center = Offset(centerX, centerY), style = Stroke(width = 1f * density))
-            val t0 = ring * 1.25f
-            val t1 = ring * 0.72f
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX - t0, centerY), Offset(centerX - t1, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX + t1, centerY), Offset(centerX + t0, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY - t0), Offset(centerX, centerY - t1), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY + t1), Offset(centerX, centerY + t0), strokeWidth = 1.4f * density)
+            // Centre selector: a small, machined reticle instead of the old bullseye — one fine
+            // accent ring (its radius is also the aim radius used above), a hairline halo, four
+            // short optical ticks outside the ring and a pin-dot core. Compact enough to aim with,
+            // quiet enough to disappear into the scene.
+            val ring = SELECTOR_RING_DP * density
+            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.3f * density))
+            drawCircle(color = accent.copy(alpha = 0.3f), radius = ring + 4.5f * density, center = Offset(centerX, centerY), style = Stroke(width = 0.7f * density))
+            val t0 = ring + 11f * density
+            val t1 = ring + 5.5f * density
+            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX - t0, centerY), Offset(centerX - t1, centerY), strokeWidth = 1.2f * density)
+            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX + t1, centerY), Offset(centerX + t0, centerY), strokeWidth = 1.2f * density)
+            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY - t0), Offset(centerX, centerY - t1), strokeWidth = 1.2f * density)
+            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY + t1), Offset(centerX, centerY + t0), strokeWidth = 1.2f * density)
+            drawCircle(color = Color.White.copy(alpha = 0.9f), radius = 1.5f * density, center = Offset(centerX, centerY))
         }
 
         // No GPS status is overlaid on the canvas any more: locator accuracy / staleness belongs to
@@ -1523,16 +1533,6 @@ fun CompassARScreen(
             )
         }
 
-        if (magneticInterferenceDetected && !isAlignmentMode) {
-            MagneticInterferenceBanner(
-                text = stringResource(R.string.ar_magnetic_interference),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsAndCutoutPadding()
-                    .padding(top = if (isCameraPermanentlyDenied() && !cameraBannerDismissed) 206.dp else 136.dp, start = 16.dp, end = 16.dp)
-            )
-        }
-
         if (recalibrationDecision.shouldPrompt && !recalibrationPromptDismissedThisSession && !isAlignmentMode) {
             RecalibrationSuggestionBanner(
                 title = stringResource(R.string.ar_recalibration_title),
@@ -1546,45 +1546,8 @@ fun CompassARScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsAndCutoutPadding()
-                    .padding(top = 176.dp, start = 16.dp, end = 16.dp)
+                    .padding(top = if (isCameraPermanentlyDenied() && !userToggledCameraOff && !cameraBannerDismissed) 206.dp else 136.dp, start = 16.dp, end = 16.dp)
             )
-        }
-
-        // Auto-Hide Restoration Pill
-        AnimatedVisibility(
-            visible = !isControlsVisible && !isAlignmentMode,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsAndCutoutPadding()
-                .padding(top = 12.dp)
-        ) {
-            RedSurface(
-                onClick = { resetControlsTimer() },
-                shape = CircleShape,
-                color = chrome.fill,
-                border = BorderStroke(1.dp, chrome.accent.copy(alpha = 0.45f)),
-                elevation = RedElevation.popover
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.TouchApp,
-                        contentDescription = null,
-                        tint = chrome.accent,
-                        modifier = Modifier.size(RedIconSize.xs)
-                    )
-                    Text(
-                        text = if (isFa) "لمس کنید تا ابزارها ظاهر شوند" else "Tap screen to show controls",
-                        style = RedTypographyTokens.badge,
-                        color = chrome.textPrimary
-                    )
-                }
-            }
         }
 
         // Layer 3: Arrow-Guided Finder Overlay (When an object is selected, remains visible during auto-hide)
@@ -2959,7 +2922,7 @@ private fun TelemetryDetailRow(label: String, health: ArSubsystemHealth, isFa: B
  *
  * It used to be its own navy panel with a literal red border; it is the chrome's own banner now
  * ([ChromeBanner]) in the danger tone, so its fill, its radius, its icon size and its action all
- * match the magnetic-interference and recalibration banners next to it.
+ * match the recalibration banner next to it.
  */
 @Composable
 private fun PermissionBlockedBanner(
@@ -2977,17 +2940,6 @@ private fun PermissionBlockedBanner(
         actionLabel = actionText,
         onAction = onOpenSettings,
         onDismiss = onDismiss
-    )
-}
-
-/** The compass-interference banner: the same banner, in the warning tone. */
-@Composable
-private fun MagneticInterferenceBanner(text: String, modifier: Modifier = Modifier) {
-    ChromeBanner(
-        text = text,
-        modifier = modifier,
-        icon = Icons.Default.WarningAmber,
-        tone = ChromeTone.WARNING
     )
 }
 

@@ -5,6 +5,11 @@ package com.alijafari.red.astronomy.ar.android
  * `ar.core` (SkyAtmosphere sky-view LUT lookup, SkyRenderModel night background, Milky Way mapping and
  * tone mapping, ArRefraction.refractionFromApparentDeg), so the GL sky and the Canvas glyphs are exposed
  * by the same "eye". See ArSkyShaderParityTest for the source-level parity checks.
+ *
+ * The look is the one deep-sky frames give: a physically based atmosphere with the airglow veil a few
+ * degrees up, the NASA SVS Milky Way at its true place with its bright complexes bleeding a soft halo,
+ * and — below the horizon — a dark, textured landscape whose distant ridge is silhouetted against the
+ * sky glow instead of the old flat gradient.
  */
 object ArSkyShaders {
 
@@ -81,44 +86,127 @@ float acesCurve(float x) {
     return clamp((v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14), 0.0, 1.0);
 }
 
+// ---- The placeholder landscape (camera off) --------------------------------------------
+// A distant ridge and a textured ground plane: dark terrain silhouetted against the sky glow,
+// hazed by the air piled along its crest, foreshortening into a near-black foreground.
+
+float hash21(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+               mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// Ridge crest for an azimuth: integer harmonics only, so the line is continuous across the
+// 0/360° seam — rolling hills reaching up to ~1.9° and dipping to the flat horizon between them.
+float ridgeAlt(float az) {
+    float h = 0.58 * sin(az * 2.0 + 1.1)
+            + 0.37 * sin(az * 3.0 - 2.3)
+            + 0.22 * sin(az * 5.0 + 4.1)
+            + 0.13 * sin(az * 8.0 + 0.7)
+            + 0.07 * sin(az * 13.0 - 1.9);
+    return radians(0.35 + 1.15 * h);
+}
+
+// Ground below the crest: noise on the ground plane (features foreshorten towards the horizon),
+// lifted into haze near the crest where the air piles up, falling to near-black close by.
+// [foot] is the ground plane's screen-space footprint in g-units per pixel: each octave fades out
+// once its cells fall under a pixel, so the texture never crawls with aliasing near the horizon.
+vec3 terrainAt(vec3 base, vec3 skyH, float elev, float az, float ridge, float foot) {
+    float d = max(ridge - elev, radians(0.05));
+    float dist = min(1.0 / tan(d), 260.0);
+    vec2 g = vec2(sin(az), cos(az)) * dist;
+    float o1 = 1.0 - smoothstep(0.15, 0.5, 1.1 * foot);
+    float o2 = 1.0 - smoothstep(0.15, 0.5, 5.0 * foot);
+    float o3 = 1.0 - smoothstep(0.15, 0.5, 19.0 * foot);
+    float n = 0.5
+            + 0.45 * o1 * (vnoise2(g * 1.1) - 0.5)
+            + 0.35 * o2 * (vnoise2(g * 5.0) - 0.5)
+            + 0.30 * o3 * (vnoise2(g * 19.0) - 0.5);
+    float shade = mix(0.68, 1.28, clamp(n, 0.0, 1.0));
+    float haze = exp(-d / radians(3.2)) * 0.5;
+    vec3 ground = mix(base * shade, skyH * uGroundGain * 1.7, haze);
+    // The crest rim: sky glow scattering around the ridge line.
+    ground += skyH * uGroundGain * 0.35 * (1.0 - smoothstep(0.0, radians(0.6), d));
+    return ground;
+}
+
+// The sky above the landscape: atmosphere LUTs, the dark-sky background, the green airglow veil
+// a few degrees up (O I 557.7 nm — the signature of a truly dark sky in deep-exposure frames),
+// and the NASA Milky Way with its bright complexes bleeding a soft halo into their surroundings.
+// `dir` is the view direction in ENU (needed to place the Milky Way at its true coordinates).
+vec3 skyColorAt(vec3 dir, float elev, float az) {
+    vec3 col = lutSample(uSunLut, elev, az - uSunAz) + lutSample(uMoonLut, elev, az - uMoonAz) * uMoonScale;
+    float altDeg = degrees(elev);
+    col += nightBackground(altDeg) * vec3(1.0, 1.0, 1.08);
+    col += uNightNatural * exp(-pow((altDeg - 7.0) / 8.5, 2.0)) * vec3(0.14, 0.5, 0.24);
+    if (uMwReady > 0.5) {
+        // Apparent -> true altitude (Bennett 1982, scaled by pressure and temperature).
+        float r = 0.0;
+        if (altDeg > -1.0 && altDeg < 90.0) {
+            r = max(0.0, (1.0 / tan(radians(altDeg + 7.31 / (altDeg + 4.4)))) * uRefrScale / 60.0);
+        }
+        float trueAlt = radians(altDeg - r);
+        float hl = length(dir.xy);
+        vec2 hd = hl > 1e-6 ? dir.xy / hl : vec2(0.0, 1.0);
+        vec3 dt = vec3(hd * cos(trueAlt), sin(trueAlt));
+        vec3 g = uEnuToGcrs * dt;
+        float ra = atan(g.y, g.x);
+        float dec = asin(clamp(g.z, -1.0, 1.0));
+        vec2 uv = vec2(fract(0.5 - ra / (2.0 * PI)), 0.5 - dec / PI);
+        vec3 mw = textureLod(uMilkyWay, uv, uMwLod).rgb;
+        // Exact sRGB decoding (IEC 61966-2-1), as SkyRenderModel.srgbToLinear.
+        mw = clamp(mw, 0.0, 1.0);
+        mw = mix(mw / 12.92, pow((mw + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), mw));
+        vec3 mwL = uMwPeak * pow(mw, vec3(uMwGamma));
+        // A wide tap of the same map: the bright complexes bleed a soft halo into the sky around
+        // them, the way the long-exposure frames they come from do.
+        vec3 mwb = clamp(textureLod(uMilkyWay, uv, uMwLod + 4.0).rgb, 0.0, 1.0);
+        mwb = mix(mwb / 12.92, pow((mwb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), mwb));
+        mwL += uMwPeak * pow(mwb, vec3(uMwGamma)) * 0.4;
+        col += mwL * exp(-uTau * airmass(altDeg));
+    }
+    return col;
+}
+
+// The dark landscape itself: the flat-ground base of the CPU model, textured and hazed.
+vec3 groundColorAt(float elev, float az, float ridge, float foot) {
+    float h0 = radians(0.5);
+    vec3 skyH = lutSample(uSunLut, h0, az - uSunAz) + lutSample(uMoonLut, h0, az - uMoonAz) * uMoonScale;
+    float depth = clamp(-elev / radians(25.0), 0.0, 1.0);
+    vec3 base = (skyH + vec3(nightBackground(0.5))) * uGroundGain * (1.0 - 0.75 * depth);
+    return terrainAt(base, skyH, elev, az, ridge, foot);
+}
+
 void main() {
     vec3 dc = normalize(vec3(vNdc.x * uHalfTan.x, -vNdc.y * uHalfTan.y, 1.0));
     vec3 d = normalize(uCamToEnu * dc);
     float elev = asin(clamp(d.z, -1.0, 1.0));
     float az = atan(d.x, d.y);
+    // The camera-off landscape: this azimuth's ridge crest (never below the true horizon).
+    float ridge = ridgeAlt(az);
+    float terrainTop = max(ridge, 0.0);
+    // The ground plane's screen-space footprint, taken in uniform control flow (derivatives are
+    // undefined inside branches) so the terrain octaves can fade out below one pixel per cell.
+    float dPre = max(ridge - elev, radians(0.05));
+    vec2 gPre = vec2(sin(az), cos(az)) * min(1.0 / tan(dPre), 260.0);
+    float foot = max(fwidth(gPre.x), fwidth(gPre.y));
     vec3 col;
-    if (elev >= 0.0) {
-        col = lutSample(uSunLut, elev, az - uSunAz) + lutSample(uMoonLut, elev, az - uMoonAz) * uMoonScale;
-        float altDeg = degrees(elev);
-        col += nightBackground(altDeg) * vec3(1.0, 1.0, 1.08);
-        if (uMwReady > 0.5) {
-            // Apparent -> true altitude (Bennett 1982, scaled by pressure and temperature).
-            float r = 0.0;
-            if (altDeg > -1.0 && altDeg < 90.0) {
-                r = max(0.0, (1.0 / tan(radians(altDeg + 7.31 / (altDeg + 4.4)))) * uRefrScale / 60.0);
-            }
-            float trueAlt = radians(altDeg - r);
-            float hl = length(d.xy);
-            vec2 hd = hl > 1e-6 ? d.xy / hl : vec2(0.0, 1.0);
-            vec3 dt = vec3(hd * cos(trueAlt), sin(trueAlt));
-            vec3 g = uEnuToGcrs * dt;
-            float ra = atan(g.y, g.x);
-            float dec = asin(clamp(g.z, -1.0, 1.0));
-            vec2 uv = vec2(fract(0.5 - ra / (2.0 * PI)), 0.5 - dec / PI);
-            vec3 mw = textureLod(uMilkyWay, uv, uMwLod).rgb;
-            // Exact sRGB decoding (IEC 61966-2-1), as SkyRenderModel.srgbToLinear.
-            mw = clamp(mw, 0.0, 1.0);
-            mw = mix(mw / 12.92, pow((mw + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), mw));
-            vec3 mwL = uMwPeak * pow(mw, vec3(uMwGamma));
-            col += mwL * exp(-uTau * airmass(altDeg));
-        }
+    if (elev >= terrainTop) {
+        col = skyColorAt(d, elev, az);
+    } else if (terrainTop > 0.0 && elev > terrainTop - radians(0.10)) {
+        // Crest edge: soften the silhouette against the sky instead of cutting it per-pixel.
+        float w = 1.0 - smoothstep(terrainTop - radians(0.10), terrainTop, elev);
+        col = mix(skyColorAt(d, elev, az), groundColorAt(elev, az, ridge, foot), w);
     } else {
-        // Dark landscape: the sky colour just above the horizon in this azimuth, strongly dimmed and
-        // darkening further below the horizon.
-        float h0 = radians(0.5);
-        vec3 skyH = lutSample(uSunLut, h0, az - uSunAz) + lutSample(uMoonLut, h0, az - uMoonAz) * uMoonScale;
-        float depth = clamp(-elev / radians(25.0), 0.0, 1.0);
-        col = (skyH + vec3(nightBackground(0.5))) * uGroundGain * (1.0 - 0.75 * depth);
+        col = groundColorAt(elev, az, ridge, foot);
     }
 
     // ---- Tone mapping (identical to SkyRenderModel.toneMap) ----

@@ -54,8 +54,9 @@ class ArSkyGlFrame(
 /**
  * The AR sky shown when the camera is off: physically based atmosphere (spectral sky-view LUTs lit by
  * the Sun and the Moon), airglow and light pollution, the NASA SVS Milky Way at its true place of date
- * (refraction and extinction applied), a dark landscape below the horizon, and the same tone mapping
- * the Canvas glyphs are exposed with.
+ * (refraction and extinction applied), the green airglow veil a few degrees up, a dark landscape with a
+ * distant ridge and textured ground below the horizon, and the same tone mapping the Canvas glyphs are
+ * exposed with.
  *
  * GLES 3.0 on its own handler thread, drawn on demand; any GL failure reports `false` through
  * [onStatusChanged] and the screen falls back to its Canvas gradient.
