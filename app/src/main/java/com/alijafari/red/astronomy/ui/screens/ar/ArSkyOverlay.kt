@@ -31,6 +31,7 @@ import com.alijafari.red.astronomy.ar.core.ArSkySceneComputer
 import com.alijafari.red.astronomy.ar.core.ArSkySnapshot
 import com.alijafari.red.astronomy.ar.core.MoonLook
 import com.alijafari.red.astronomy.ar.core.ArStarCatalog
+import com.alijafari.red.astronomy.ar.core.ArTerrain
 import com.alijafari.red.astronomy.ar.core.M3
 import com.alijafari.red.astronomy.ar.core.SkyAtmosphere
 import com.alijafari.red.astronomy.ar.core.SkyRenderModel
@@ -112,6 +113,40 @@ object ArSkyOverlay {
         ObjectType.DEEP_SKY, ObjectType.GALAXY, ObjectType.NEBULA, ObjectType.STAR_CLUSTER,
         ObjectType.GLOBULAR_CLUSTER, ObjectType.BLACK_HOLE
     )
+
+    /** Soft band (radians) at the terrain silhouette where bodies fade out behind a ridge. */
+    private val BODY_TERRAIN_FADE = Math.toRadians(0.30)
+
+    /** Stars and point sources vanish crisply at the silhouette. */
+    private val STAR_TERRAIN_FADE = Math.toRadians(0.03)
+
+    /** Deep-sky glyphs fade over a slightly wider band (they are fuzzy, not points). */
+    private val DSO_TERRAIN_FADE = Math.toRadians(0.25)
+
+    /** Satellites streak in and out behind the ridgeline. */
+    private val SAT_TERRAIN_FADE = Math.toRadians(0.08)
+
+    /** Terrain visibility of an ENU place: 0 behind the placeholder landscape's ridgeline, 1 in open sky. */
+    private fun terrainVis(x: Double, y: Double, z: Double, fadeRad: Double): Double =
+        ArTerrain.visibilityEnu(x, y, z, fadeRad)
+
+    /**
+     * Pulls a hidden endpoint along the segment towards the visible one until it just clears the
+     * ridgeline (binary search), so constellation lines are cut at the silhouette instead of being
+     * drawn over the mountains.
+     */
+    private fun ridgeCrossing(hx: Double, hy: Double, hz: Double, vx: Double, vy: Double, vz: Double): DoubleArray {
+        var lo = 0.0
+        var hi = 1.0
+        repeat(7) {
+            val t = 0.5 * (lo + hi)
+            val x = hx + (vx - hx) * t
+            val y = hy + (vy - hy) * t
+            val z = hz + (vz - hz) * t
+            if (ArTerrain.visibilityEnu(x, y, z, 0.0) > 0.5) hi = t else lo = t
+        }
+        return doubleArrayOf(hx + (vx - hx) * hi, hy + (vy - hy) * hi, hz + (vz - hz) * hi)
+    }
 
     /**
      * Draws the whole AR sky overlay (everything except the GL sky background and the HUD) and records
@@ -195,8 +230,22 @@ object ArSkyOverlay {
                 if (ia !in 0 until n || ib !in 0 until n) continue
                 val a = ia * 3; val b = ib * 3
                 if (!opts.cameraMode && e[a + 2] < -0.004f && e[b + 2] < -0.004f) continue
-                drawSegment(nc, state, camera, e[a].toDouble(), e[a + 1].toDouble(), e[a + 2].toDouble(),
-                    e[b].toDouble(), e[b + 1].toDouble(), e[b + 2].toDouble(), paint, w, h)
+                var ax = e[a].toDouble(); var ay = e[a + 1].toDouble(); var az2 = e[a + 2].toDouble()
+                var bx = e[b].toDouble(); var by = e[b + 1].toDouble(); var bz = e[b + 2].toDouble()
+                if (!opts.cameraMode) {
+                    // Cut the figure at the landscape silhouette instead of drawing over the mountains.
+                    val visA = ArTerrain.visibilityEnu(ax, ay, az2, 0.0)
+                    val visB = ArTerrain.visibilityEnu(bx, by, bz, 0.0)
+                    if (visA <= 0.0 && visB <= 0.0) continue
+                    if (visA <= 0.0) {
+                        val p = ridgeCrossing(ax, ay, az2, bx, by, bz)
+                        ax = p[0]; ay = p[1]; az2 = p[2]
+                    } else if (visB <= 0.0) {
+                        val p = ridgeCrossing(bx, by, bz, ax, ay, az2)
+                        bx = p[0]; by = p[1]; bz = p[2]
+                    }
+                }
+                drawSegment(nc, state, camera, ax, ay, az2, bx, by, bz, paint, w, h)
             }
         }
     }
@@ -271,6 +320,10 @@ object ArSkyOverlay {
             if (x * bore[0] + y * bore[1] + z * bore[2] < cosLimit) continue
             val belowHorizon = z < -0.003
             if (belowHorizon && !opts.cameraMode) continue
+            // Hidden behind the placeholder landscape's ridgeline: a starfield on the mountains
+            // would break the illusion at once.
+            val vis = if (opts.cameraMode) 1f else terrainVis(x, y, z, STAR_TERRAIN_FADE).toFloat()
+            if (vis <= 0f) continue
             val m = snapshot.starMag[i].toDouble()
             if (m > 50.0) continue
             // Occulted by the Moon's disc.
@@ -285,7 +338,7 @@ object ArSkyOverlay {
             val px = state.p[0]; val py = state.p[1]
             if (px < -margin || px > w + margin || py < -margin || py > h + margin) continue
             ArPhotometry.pointLook(m, lim, opts.density, state.look)
-            var alpha = state.look.coreAlpha
+            var alpha = state.look.coreAlpha * vis
             if (alpha <= 0.01f) continue
             if (!opts.cameraMode && z < 0.45) {
                 // Scintillation, strongest near the horizon (airmass-scaled), subtle and per star.
@@ -303,7 +356,7 @@ object ArSkyOverlay {
             nc.drawBitmap(sprite, null, state.rect, paint)
             if (state.look.haloAlpha > 0f) {
                 val hr = state.look.haloRadiusPx * ArGlyphCache.PSF_SPRITE_PER_CORE_RADIUS
-                paint.alpha = (state.look.haloAlpha * (if (belowHorizon) 0.3f else 1f) * 255).toInt().coerceIn(0, 255)
+                paint.alpha = (state.look.haloAlpha * (if (belowHorizon) 0.3f else 1f) * vis * 255).toInt().coerceIn(0, 255)
                 state.rect.set(px - hr, py - hr, px + hr, py + hr)
                 nc.drawBitmap(sprite, null, state.rect, paint)
             }
@@ -328,6 +381,7 @@ object ArSkyOverlay {
                 x = pl.enu[0]; y = pl.enu[1]; z = pl.enu[2]
             }
             if (!opts.cameraMode && z < -0.003) continue
+            if (!opts.cameraMode && terrainVis(x, y, z, STAR_TERRAIN_FADE) <= 0.0) continue
             if (!camera.project(x, y, z, state.p)) continue
             if (state.p[0] < -40 || state.p[0] > w + 40 || state.p[1] < -40 || state.p[1] > h + 40) continue
             val alt = ArSkyFrame.altitudeDeg(doubleArrayOf(x, y, z))
@@ -359,11 +413,18 @@ object ArSkyOverlay {
                 ArBodyKind.JOVIAN_MOON -> if (!opts.showPlanets) continue
             }
             val pl = b.placed
+            val below = pl.altDeg < -0.3
+            // Over the simulated sky the landscape hides what is behind its ridgeline: the Sun sets
+            // behind the mountains with a soft edge instead of ghosting over them.
+            val belowAlpha = if (opts.cameraMode) {
+                if (below) 0.4f else 1f
+            } else {
+                terrainVis(pl.enu[0], pl.enu[1], pl.enu[2], BODY_TERRAIN_FADE).toFloat()
+            }
+            if (belowAlpha <= 0.01f) continue
             if (!camera.project(pl.enu[0], pl.enu[1], pl.enu[2], state.p)) continue
             val px = state.p[0]; val py = state.p[1]
             if (px < -300 || px > w + 300 || py < -300 || py > h + 300) continue
-            val below = pl.altDeg < -0.3
-            val belowAlpha = if (below) (if (opts.cameraMode) 0.4f else 0.25f) else 1f
             val trueRadiusPx = (Math.toRadians(b.angularRadiusDeg) * ppr).toFloat()
 
             if (b.kind == ArBodyKind.JOVIAN_MOON) {
@@ -458,7 +519,9 @@ object ArSkyOverlay {
             minLitOpacity = if (opts.cameraMode) CAMERA_MIN_LIT_OPACITY else 0.0
         )
         val skyDisplay = if (!opts.cameraMode && lighting != null) {
-            DoubleArray(3).also { lighting.displayColorAt(e[0], e[1], e[2], it, state.tmp) }
+            DoubleArray(3).also {
+                lighting.displayColorAt(e[0], e[1], e[2], it, state.tmp, M3.transpose(snapshot.frame.enuFromGcrs))
+            }
         } else null
         return ArGlyphCache.MoonEnvironment(look, skyDisplay)
     }
@@ -550,6 +613,8 @@ object ArSkyOverlay {
             if (obj.type !in deepSkyTypes) continue
             val pl = snapshot.placementOf(obj.id) ?: continue
             if (!opts.cameraMode && pl.altDeg < -0.3) continue
+            val vis = if (opts.cameraMode) 1.0 else terrainVis(pl.enu[0], pl.enu[1], pl.enu[2], DSO_TERRAIN_FADE)
+            if (vis <= 0.02) continue
             if (!camera.project(pl.enu[0], pl.enu[1], pl.enu[2], state.p)) continue
             val px = state.p[0]; val py = state.p[1]
             if (px < -120 || px > w + 120 || py < -120 || py > h + 120) continue
@@ -566,6 +631,7 @@ object ArSkyOverlay {
                 (0.25 + 0.75 * SkyRenderModel.smoothstep(-1.0, 2.5, sky - sb + 3.0)).toFloat()
             }
             if (pl.altDeg < -0.3) alpha *= 0.4f
+            alpha *= vis.toFloat()
             if (obj.type == ObjectType.BLACK_HOLE) {
                 // Sgr A*: no visible light; a fine marker ring only.
                 state.linePaint.strokeWidth = 1.2f * opts.density
@@ -604,24 +670,32 @@ object ArSkyOverlay {
                 snapshot.placementOf(s.id)
             } ?: continue
             if (pl.altDeg < -0.5 && !opts.cameraMode) continue
+            val vis = if (opts.cameraMode) 1.0 else terrainVis(pl.enu[0], pl.enu[1], pl.enu[2], SAT_TERRAIN_FADE)
+            if (vis <= 0.02) continue
             if (!camera.project(pl.enu[0], pl.enu[1], pl.enu[2], state.p)) continue
             val px = state.p[0]; val py = state.p[1]
             if (px < -80 || px > w + 80 || py < -80 || py > h + 80) continue
             val below = pl.altDeg < 0.0
-            val visibility = if (below) 0.4f else 1f
+            val visibility = (if (below) 0.4f else 1f) * vis.toFloat()
 
             if (s.sunlit) {
                 // Motion streak over the last 20 s. The halo keeps a sunlit spacecraft findable
                 // against the camera image; the glyph itself is the Satellites screen's silhouette.
                 state.linePaint.strokeWidth = 1.4f * opts.density
                 var lastX = px; var lastY = py
+                var lastVis = vis
                 for ((k, t) in s.trail.withIndex()) {
                     val e = ArSkyFrame.enuFromAltAz(t.second, t.first)
+                    val pv = if (opts.cameraMode) 1.0 else terrainVis(e[0], e[1], e[2], SAT_TERRAIN_FADE)
                     if (!camera.project(e[0], e[1], e[2], state.q)) break
                     val a = (110 * (1.0 - k * 0.45) * visibility).toInt().coerceIn(0, 255)
                     state.linePaint.color = android.graphics.Color.argb(a, 230, 238, 255)
-                    nc.drawLine(lastX, lastY, state.q[0], state.q[1], state.linePaint)
+                    // The streak runs into the landscape instead of over it.
+                    if (pv > 0.02 && lastVis > 0.02) {
+                        nc.drawLine(lastX, lastY, state.q[0], state.q[1], state.linePaint)
+                    }
                     lastX = state.q[0]; lastY = state.q[1]
+                    lastVis = pv
                 }
                 drawPoint(nc, state, glyphs, px, py, s.magnitude, 0.65, opts, null, pl, snapshot, 0.35f * visibility, haloOnly = true)
             }
