@@ -70,7 +70,7 @@ Seven components, all in `ui/theme/ImmersiveChrome.kt`, all drawn with `RedSurfa
 | `ChromeTextAction` | `TextButton` ("Show all", "Telemetry", "Cancel", "Reset", "Clear target") | both screens |
 | `ChromePrimaryAction` | `Button` ("Align", "View details") | both screens |
 | `ChromePanel` | every hand-rolled `Box { clip; background; border }` panel | both screens |
-| `ChromeBanner` | four AR banners with four different navy fills | camera permission, magnetic interference, recalibration, sandbox notices |
+| `ChromeBanner` | four AR banners with four different navy fills | camera permission, recalibration, sandbox notices |
 | `ChromeDivider`, `ChromeSectionTitle`, `ChromeCaption` | `HorizontalDivider` literals and bare `Text(style = …)` | both screens |
 
 Two states, and only two: **selected** fills the control with the accent and uses the measured on-accent

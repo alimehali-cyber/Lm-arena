@@ -160,9 +160,10 @@ class ImmersiveChromeTest {
         // A reticle drawn over a camera image is white on purpose; the accent ring is the theme's.
         assertTrue("the accented ring follows the theme", ar.contains("drawCircle(color = accent, radius = ring"))
         assertTrue(
-            "the optical ticks stay pinned white",
-            ar.contains("drawLine(Color.White.copy(alpha = 0.85f)")
+            "the optical hairline stays pinned white",
+            ar.contains("drawCircle(color = Color.White.copy(alpha = 0.35f), radius = ring * 1.6f")
         )
+        assertTrue("the bullseye stays small", ar.contains("val ring = 10f * density"))
     }
 
     // ================================ the gravity sandbox ========================================

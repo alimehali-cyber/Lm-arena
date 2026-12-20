@@ -622,11 +622,11 @@ fun ChromePanel(
 }
 
 /**
- * A status banner over the scene: permission lost, magnetic interference, recalibration, a target
- * found, an alignment applied or refused.
+ * A status banner over the scene: permission lost, recalibration, a target found, an alignment
+ * applied or refused.
  *
- * All six of those used to be their own composable with their own navy fill and their own literal
- * amber or green — six panels that could not agree on a corner radius. They are one banner with a
+ * All of those used to be their own composable with their own navy fill and their own literal
+ * amber or green — panels that could not agree on a corner radius. They are one banner with a
  * [tone] now, and the tone's colour is a theme token.
  */
 @Composable

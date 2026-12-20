@@ -34,9 +34,11 @@ import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.log2
 import kotlin.math.max
+import kotlin.math.sin
 
 /** Per-frame camera state for the GL sky (all values for the virtual camera of the overlay). */
 class ArSkyGlFrame(
@@ -54,8 +56,9 @@ class ArSkyGlFrame(
 /**
  * The AR sky shown when the camera is off: physically based atmosphere (spectral sky-view LUTs lit by
  * the Sun and the Moon), airglow and light pollution, the NASA SVS Milky Way at its true place of date
- * (refraction and extinction applied), a dark landscape below the horizon, and the same tone mapping
- * the Canvas glyphs are exposed with.
+ * (refraction and extinction applied), the green airglow band and zodiacal light of a genuinely dark
+ * sky, an undulating dark terrain silhouette with textured ground below the horizon, and the same
+ * tone mapping the Canvas glyphs are exposed with.
  *
  * GLES 3.0 on its own handler thread, drawn on demand; any GL failure reports `false` through
  * [onStatusChanged] and the screen falls back to its Canvas gradient.
@@ -343,6 +346,15 @@ class ArSkyGlView(context: Context) : TextureView(context), TextureView.SurfaceT
                 GLES30.glUniform1f(u("uLutScale"), LUT_SCALE)
                 GLES30.glUniform1f(u("uSunAz"), l.sunAzRad.toFloat())
                 GLES30.glUniform1f(u("uMoonAz"), l.moonAzRad.toFloat())
+                // Sun direction in ENU (x east, y north, z up) for the zodiacal-light geometry.
+                val sunEl = l.sunElevRad.toFloat()
+                val sunAz = l.sunAzRad.toFloat()
+                GLES30.glUniform3f(
+                    u("uSunEnu"),
+                    sin(sunAz) * cos(sunEl),
+                    cos(sunAz) * cos(sunEl),
+                    sin(sunEl)
+                )
                 GLES30.glUniform1f(u("uMwReady"), if (mwTex != 0) 1f else 0f)
                 val texelsPerPixel = (mwWidth / (2.0 * PI)) / f
                 GLES30.glUniform1f(u("uMwLod"), if (mwWidth > 0) max(0.0, log2(max(texelsPerPixel, 1e-6))).toFloat() else 0f)

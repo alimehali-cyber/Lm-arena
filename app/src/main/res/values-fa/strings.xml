@@ -43,7 +43,6 @@
     <string name="ar_quick_iss">ISS</string>
     <string name="ar_camera_unavailable_banner">دوربین در دسترس نیست — شبیه‌سازی میدان ستاره‌ای نمایش داده می‌شود. از تنظیمات فعال کنید.</string>
     <string name="ar_open_settings">باز کردن تنظیمات</string>
-    <string name="ar_magnetic_interference">تداخل مغناطیسی شناسایی شد — از اجسام فلزی فاصله بگیرید</string>
     <string name="ar_recalibration_title">کالیبراسیون AR ممکن است قدیمی باشد</string>
     <string name="ar_recalibration_body">برای این زمان و مکان دوباره کالیبره کنید.</string>
     <string name="ar_recalibrate_action">کالیبراسیون دوباره</string>

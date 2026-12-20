@@ -356,7 +356,6 @@ fun CompassARScreen(
     val orientationProvider = remember { OrientationProvider(context) }
     val skyOrientation by orientationProvider.orientation.collectAsState()
     val calibrationState by orientationProvider.calibrationState.collectAsState()
-    val magneticInterferenceDetected by orientationProvider.magneticInterference.collectAsState()
     val sensorStatus by orientationProvider.status.collectAsState()
     val atmosphereReading by orientationProvider.atmosphere.collectAsState()
     val arCalibrationOffsets by ARCalibrationManager.calibrationFlow.collectAsState()
@@ -1491,16 +1490,14 @@ fun CompassARScreen(
                 }
             }
 
-            // Centre reticle (its inner ring is also the aim radius used above).
-            val ring = 24f * density
-            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.8f * density))
-            drawCircle(color = Color.White.copy(alpha = 0.3f), radius = ring * 1.7f, center = Offset(centerX, centerY), style = Stroke(width = 1f * density))
-            val t0 = ring * 1.25f
-            val t1 = ring * 0.72f
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX - t0, centerY), Offset(centerX - t1, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX + t1, centerY), Offset(centerX + t0, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY - t0), Offset(centerX, centerY - t1), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY + t1), Offset(centerX, centerY + t0), strokeWidth = 1.4f * density)
+            // Centre reticle: a small hairline bullseye — one white optical hairline, a theme-
+            // accent core ring and a fine accent pip on the exact centre pixel. No crosshair
+            // ticks: the shape is the rings alone. (The finder's aim radius passed to the
+            // overlay above stays a separate 24 dp acquisition tolerance.)
+            val ring = 10f * density
+            drawCircle(color = Color.White.copy(alpha = 0.35f), radius = ring * 1.6f, center = Offset(centerX, centerY), style = Stroke(width = 0.9f * density))
+            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.1f * density))
+            drawCircle(color = accent, radius = 1.6f * density, center = Offset(centerX, centerY))
         }
 
         // No GPS status is overlaid on the canvas any more: locator accuracy / staleness belongs to
@@ -1523,16 +1520,6 @@ fun CompassARScreen(
             )
         }
 
-        if (magneticInterferenceDetected && !isAlignmentMode) {
-            MagneticInterferenceBanner(
-                text = stringResource(R.string.ar_magnetic_interference),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsAndCutoutPadding()
-                    .padding(top = if (isCameraPermanentlyDenied() && !cameraBannerDismissed) 206.dp else 136.dp, start = 16.dp, end = 16.dp)
-            )
-        }
-
         if (recalibrationDecision.shouldPrompt && !recalibrationPromptDismissedThisSession && !isAlignmentMode) {
             RecalibrationSuggestionBanner(
                 title = stringResource(R.string.ar_recalibration_title),
@@ -1548,43 +1535,6 @@ fun CompassARScreen(
                     .statusBarsAndCutoutPadding()
                     .padding(top = 176.dp, start = 16.dp, end = 16.dp)
             )
-        }
-
-        // Auto-Hide Restoration Pill
-        AnimatedVisibility(
-            visible = !isControlsVisible && !isAlignmentMode,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsAndCutoutPadding()
-                .padding(top = 12.dp)
-        ) {
-            RedSurface(
-                onClick = { resetControlsTimer() },
-                shape = CircleShape,
-                color = chrome.fill,
-                border = BorderStroke(1.dp, chrome.accent.copy(alpha = 0.45f)),
-                elevation = RedElevation.popover
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.TouchApp,
-                        contentDescription = null,
-                        tint = chrome.accent,
-                        modifier = Modifier.size(RedIconSize.xs)
-                    )
-                    Text(
-                        text = if (isFa) "لمس کنید تا ابزارها ظاهر شوند" else "Tap screen to show controls",
-                        style = RedTypographyTokens.badge,
-                        color = chrome.textPrimary
-                    )
-                }
-            }
         }
 
         // Layer 3: Arrow-Guided Finder Overlay (When an object is selected, remains visible during auto-hide)
@@ -2959,7 +2909,7 @@ private fun TelemetryDetailRow(label: String, health: ArSubsystemHealth, isFa: B
  *
  * It used to be its own navy panel with a literal red border; it is the chrome's own banner now
  * ([ChromeBanner]) in the danger tone, so its fill, its radius, its icon size and its action all
- * match the magnetic-interference and recalibration banners next to it.
+ * match the recalibration banner next to it.
  */
 @Composable
 private fun PermissionBlockedBanner(
@@ -2977,17 +2927,6 @@ private fun PermissionBlockedBanner(
         actionLabel = actionText,
         onAction = onOpenSettings,
         onDismiss = onDismiss
-    )
-}
-
-/** The compass-interference banner: the same banner, in the warning tone. */
-@Composable
-private fun MagneticInterferenceBanner(text: String, modifier: Modifier = Modifier) {
-    ChromeBanner(
-        text = text,
-        modifier = modifier,
-        icon = Icons.Default.WarningAmber,
-        tone = ChromeTone.WARNING
     )
 }
 
@@ -3121,7 +3060,7 @@ private fun ClusterSelectionMenu(
  * Guided 1-Point Reference Alignment overlay.
  *
  * Clear-sightline HUD shown over the raw camera feed while all projected sky graphics are
- * hidden: a center crosshair reticle with a fine `+`, up to 3 recommended bright targets,
+ * hidden: a small hairline-bullseye reticle with a fine `+`, up to 3 recommended bright targets,
  * auto-hiding directional guide arrows, and bottom controls kept above the navigation bar.
  *
  * ## Dress and motion
@@ -3165,7 +3104,7 @@ private fun AlignmentModeOverlay(
             .graphicsLayer { alpha = entrance }
             .testTag("alignment_mode_overlay")
     ) {
-        // 1. Center crosshair reticle with a fine + at the exact center pixel
+        // 1. Small hairline bullseye with a fine + at the exact center pixel
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -3178,28 +3117,29 @@ private fun AlignmentModeOverlay(
         ) {
             val cx = size.width / 2f
             val cy = size.height / 2f
+            // The centre reticle's language at calibration scale: one white optical hairline,
+            // a theme-accent core ring, no crosshair ticks.
             drawCircle(
                 color = sceneInk.copy(alpha = 0.35f),
-                radius = 110f,
+                radius = 26.dp.toPx(),
                 center = Offset(cx, cy),
-                style = Stroke(width = 1.5f)
+                style = Stroke(width = 1.dp.toPx())
             )
             drawCircle(
                 color = accent,
-                radius = 65f,
+                radius = 15.dp.toPx(),
                 center = Offset(cx, cy),
-                style = Stroke(width = 2.5f)
+                style = Stroke(width = 1.6.dp.toPx())
             )
-            // Tick marks
-            drawLine(sceneInk, Offset(cx - 85f, cy), Offset(cx - 50f, cy), strokeWidth = 2f)
-            drawLine(sceneInk, Offset(cx + 50f, cy), Offset(cx + 85f, cy), strokeWidth = 2f)
-            drawLine(sceneInk, Offset(cx, cy - 85f), Offset(cx, cy - 50f), strokeWidth = 2f)
-            drawLine(sceneInk, Offset(cx, cy + 50f), Offset(cx, cy + 85f), strokeWidth = 2f)
-            // Fine + pinned to the exact center pixel for accurate pinning
-            val arm = 16f
-            drawLine(sceneInk, Offset(cx - arm, cy), Offset(cx + arm, cy), strokeWidth = 2f)
-            drawLine(sceneInk, Offset(cx, cy - arm), Offset(cx, cy + arm), strokeWidth = 2f)
-            drawCircle(sceneInk, radius = 2f, center = Offset(cx, cy))
+            // Fine + pinned to the exact center pixel for accurate pinning, kept clear of the
+            // centre so the target under it stays visible.
+            val arm = 9.dp.toPx()
+            val gap = 4.5.dp.toPx()
+            drawLine(sceneInk, Offset(cx - arm, cy), Offset(cx - gap, cy), strokeWidth = 1.4.dp.toPx())
+            drawLine(sceneInk, Offset(cx + gap, cy), Offset(cx + arm, cy), strokeWidth = 1.4.dp.toPx())
+            drawLine(sceneInk, Offset(cx, cy - arm), Offset(cx, cy - gap), strokeWidth = 1.4.dp.toPx())
+            drawLine(sceneInk, Offset(cx, cy + gap), Offset(cx, cy + arm), strokeWidth = 1.4.dp.toPx())
+            drawCircle(sceneInk, radius = 1.5.dp.toPx(), center = Offset(cx, cy))
         }
 
         // 2. Directional guide arrows (auto-hidden once the target nears the reticle)
