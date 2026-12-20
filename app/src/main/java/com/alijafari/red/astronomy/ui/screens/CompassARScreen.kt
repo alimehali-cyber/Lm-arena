@@ -1473,7 +1473,7 @@ fun CompassARScreen(
                     ),
                     textMeasurer = textMeasurer,
                     fontFamily = canvasFontFamily,
-                    aimRadiusPx = 24f * density
+                    aimRadiusPx = 10f * density
                 )
 
                 // Path of the active object: solid = past, dashed = future.
@@ -1503,16 +1503,15 @@ fun CompassARScreen(
                 }
             }
 
-            // Centre reticle (its inner ring is also the aim radius used above).
-            val ring = 24f * density
-            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.8f * density))
-            drawCircle(color = Color.White.copy(alpha = 0.3f), radius = ring * 1.7f, center = Offset(centerX, centerY), style = Stroke(width = 1f * density))
-            val t0 = ring * 1.25f
-            val t1 = ring * 0.72f
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX - t0, centerY), Offset(centerX - t1, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX + t1, centerY), Offset(centerX + t0, centerY), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY - t0), Offset(centerX, centerY - t1), strokeWidth = 1.4f * density)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(centerX, centerY + t1), Offset(centerX, centerY + t0), strokeWidth = 1.4f * density)
+            // The selector bullseye: a premium, minimal aim mark — a pinpoint inside two hairline
+            // rings, far smaller than a generic crosshair. The accent ring follows the theme, the
+            // optical ink is pinned white over any imagery (camera or simulated sky), and the outer
+            // ring is the aim radius handed to the overlay above.
+            val ring = 6.5f * density
+            val ring2 = 10f * density
+            drawCircle(color = accent, radius = ring, center = Offset(centerX, centerY), style = Stroke(width = 1.1f * density))
+            drawCircle(color = Color.White.copy(alpha = 0.22f), radius = ring2, center = Offset(centerX, centerY), style = Stroke(width = 0.75f * density))
+            drawCircle(color = Color.White.copy(alpha = 0.85f), radius = 1.1f * density, center = Offset(centerX, centerY))
         }
 
         // No GPS status is overlaid on the canvas any more: locator accuracy / staleness belongs to

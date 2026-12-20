@@ -157,11 +157,16 @@ class ImmersiveChromeTest {
 
     @Test
     fun theArReticleStaysPhotographicButItsRingFollowsTheTheme() {
-        // A reticle drawn over a camera image is white on purpose; the accent ring is the theme's.
+        // The selector bullseye is drawn over a camera image, so its optical ink is white on
+        // purpose (pinpoint + outer hairline); only the accented ring follows the theme.
         assertTrue("the accented ring follows the theme", ar.contains("drawCircle(color = accent, radius = ring"))
         assertTrue(
-            "the optical ticks stay pinned white",
-            ar.contains("drawLine(Color.White.copy(alpha = 0.85f)")
+            "the optical pinpoint stays pinned white",
+            ar.contains("Color.White.copy(alpha = 0.85f), radius = 1.1f * density")
+        )
+        assertTrue(
+            "the bullseye's outer hairline is photographic white too",
+            ar.contains("Color.White.copy(alpha = 0.22f), radius = ring2")
         )
     }
 

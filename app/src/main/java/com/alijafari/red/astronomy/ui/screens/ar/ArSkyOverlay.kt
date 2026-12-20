@@ -871,9 +871,20 @@ object ArSkyOverlay {
             val sel = item.obj.id == opts.selectedId
             val aimed = item === state.aimed
             if (!sel && !aimed) continue
+            var r = item.radiusPx + (if (sel) 9f else 6f) * opts.density
+            if (!sel && r < 16f * opts.density) {
+                // A small aimed object needs no ring of its own: the selector bullseye at the
+                // centre already marks the aim point, and a ring here would tangle with its hairlines.
+                continue
+            }
+            if (sel) {
+                // A selection ring always clears the bullseye's outer hairline instead of
+                // interleaving with it when the selected object sits at the very centre.
+                r = max(r, 15f * opts.density)
+            }
             scope.drawCircle(
                 color = opts.accent.copy(alpha = if (sel) 0.95f else 0.7f),
-                radius = item.radiusPx + (if (sel) 9f else 6f) * opts.density,
+                radius = r,
                 center = Offset(item.x, item.y),
                 style = Stroke(width = (if (sel) 2f else 1.3f) * opts.density)
             )
