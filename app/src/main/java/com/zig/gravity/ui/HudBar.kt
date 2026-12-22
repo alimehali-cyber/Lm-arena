@@ -38,9 +38,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.alijafari.red.astronomy.ui.theme.ChromeIconDisc
-import com.alijafari.red.astronomy.ui.theme.RedTypographyTokens
-import com.alijafari.red.astronomy.ui.theme.chromeTokens
+import com.zig.astronomy.ui.theme.ChromeIconDisc
+import com.zig.astronomy.ui.theme.ZigTypographyTokens
+import com.zig.astronomy.ui.theme.chromeTokens
 import com.zig.gravity.physics.EngineConstants
 import com.zig.gravity.util.PersianDigits
 
@@ -56,7 +56,7 @@ import com.zig.gravity.util.PersianDigits
  * The bar used to be a teal instrument with its own glass fill, its own icon discs and its own
  * 11 sp labels — a small, complete design system of its own, sitting inside an app that has one.
  * It now wears that app's chrome (`ui/theme/ImmersiveChrome.kt`): the theme's elevated surface and
- * hairline for the platter, `RedTypographyTokens.badge` for the speed ladder, and the shared
+ * hairline for the platter, `ZigTypographyTokens.badge` for the speed ladder, and the shared
  * [ChromeIconDisc] for every control, so a press springs the same way here as it does on the AR sky.
  *
  * The accent comes from the theme as well — no teal, no literal — which means the sandbox's own
@@ -215,7 +215,7 @@ private fun SpeedStep(label: String, selected: Boolean, onClick: () -> Unit, tag
     ) {
         Text(
             text = label,
-            style = RedTypographyTokens.badge.copy(
+            style = ZigTypographyTokens.badge.copy(
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
             ),
             color = ink,

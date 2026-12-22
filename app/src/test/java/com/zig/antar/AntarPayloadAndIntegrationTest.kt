@@ -85,9 +85,9 @@ class AntarPayloadAndIntegrationTest {
 
     @Test
     fun zigBlackholeIsWiredIntoAllRemainingLabStylesAndLocalizedResources() {
-        val labScreen = readSource("java/com/alijafari/red/astronomy/ui/screens/LabScreen.kt")
-        val spatialLab = readSource("java/com/alijafari/red/astronomy/ui/spatial/SpatialLabScreen.kt")
-        val aetherLab = readSource("java/com/alijafari/red/astronomy/ui/aether/AetherLabScreen.kt")
+        val labScreen = readSource("java/com/zig/astronomy/ui/screens/LabScreen.kt")
+        val spatialLab = readSource("java/com/zig/astronomy/ui/spatial/SpatialLabScreen.kt")
+        val aetherLab = readSource("java/com/zig/astronomy/ui/aether/AetherLabScreen.kt")
         val stringsEn = readSource("res/values/strings.xml")
         val stringsFa = readSource("res/values-fa/strings.xml")
 
@@ -122,7 +122,7 @@ class AntarPayloadAndIntegrationTest {
         assertTrue(webEngine.contains("setBackgroundColor(Color.BLACK)"))
         assertTrue(webEngine.contains("View.LAYER_TYPE_NONE"))
         assertTrue(webEngine.contains("simulationUrl\n                )"))
-        assertTrue(antarPanel.contains("RedSurface("))
+        assertTrue(antarPanel.contains("ZigSurface("))
         assertTrue(antarPanel.contains("fontFeatureSettings = \"tnum\""))
 
         for (src in listOf(antarRoot, antarPanel)) {

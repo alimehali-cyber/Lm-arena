@@ -207,7 +207,7 @@ classes, signed release APK `ZIG`).
   audit), `CatalogIntegrityTest`, `DeepSkyFactCoverageTest`,
   `ObjectDetailModalConsistencyTest`, and the AR/catalog test classes.
 - Signed release APK: `assembleRelease` succeeded and `ZIG-release.apk` was uploaded
-  (verified package `com.alijafari.red.astronomy`, versionCode 4, non-debug signing key).
+  (verified package `com.zig.astronomy`, versionCode 4, non-debug signing key).
 
 ## BUILD STATUS
 

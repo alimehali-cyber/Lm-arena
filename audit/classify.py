@@ -17,7 +17,7 @@ import re
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "app/src/main/java/com/alijafari/red/astronomy")
+SRC = os.path.join(ROOT, "app/src/main/java/com/zig/astronomy")
 
 data = json.load(open(os.path.join(ROOT, "audit", "union_list.json"), encoding="utf-8"))
 

@@ -54,16 +54,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.alijafari.red.astronomy.domain.AppUiStyle
-import com.alijafari.red.astronomy.domain.ThemeMode
-import com.alijafari.red.astronomy.ui.aether.AetherTheme
-import com.alijafari.red.astronomy.ui.spatial.SpatialTheme
-import com.alijafari.red.astronomy.ui.theme.RedCornerRadius
-import com.alijafari.red.astronomy.ui.theme.RedElevation
-import com.alijafari.red.astronomy.ui.theme.RedSurface
-import com.alijafari.red.astronomy.ui.theme.RedTheme
-import com.alijafari.red.astronomy.ui.theme.RedTypography
-import com.alijafari.red.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.domain.AppUiStyle
+import com.zig.astronomy.domain.ThemeMode
+import com.zig.astronomy.ui.aether.AetherTheme
+import com.zig.astronomy.ui.spatial.SpatialTheme
+import com.zig.astronomy.ui.theme.ZigCornerRadius
+import com.zig.astronomy.ui.theme.ZigElevation
+import com.zig.astronomy.ui.theme.ZigSurface
+import com.zig.astronomy.ui.theme.ZigTheme
+import com.zig.astronomy.ui.theme.ZigTypography
+import com.zig.astronomy.ui.theme.squircleShape
 import com.zig.antar.config.AntarCameraMode
 import com.zig.antar.config.AntarMassPreset
 import com.zig.antar.config.AntarObjectMode
@@ -93,7 +93,7 @@ internal fun rememberAntarChromeTokens(
     uiStyle: AppUiStyle,
     themeMode: ThemeMode
 ): AntarChromeTokens {
-    val redColors = RedTheme.colors
+    val redColors = ZigTheme.colors
     val spatial = SpatialTheme.palette
     val aether = AetherTheme.palette
     return remember(uiStyle, themeMode, redColors, spatial, aether) {
@@ -101,7 +101,7 @@ internal fun rememberAntarChromeTokens(
             AppUiStyle.AETHER -> AntarChromeTokens(
                 sheetShape = squircleShape(36.dp),
                 cardShape = squircleShape(24.dp),
-                chipShape = squircleShape(RedCornerRadius.pill),
+                chipShape = squircleShape(ZigCornerRadius.pill),
                 surfaceColor = redColors.surfaceElevated,
                 borderColor = aether.specularRimStart,
                 accentColor = aether.crimsonGlow,
@@ -111,7 +111,7 @@ internal fun rememberAntarChromeTokens(
             AppUiStyle.SPATIAL -> AntarChromeTokens(
                 sheetShape = squircleShape(28.dp),
                 cardShape = squircleShape(18.dp),
-                chipShape = squircleShape(RedCornerRadius.pill),
+                chipShape = squircleShape(ZigCornerRadius.pill),
                 surfaceColor = redColors.surfaceElevated,
                 borderColor = spatial.rimSideBorder,
                 accentColor = spatial.accentInk,
@@ -121,11 +121,11 @@ internal fun rememberAntarChromeTokens(
             AppUiStyle.DEFAULT -> AntarChromeTokens(
                 sheetShape = squircleShape(28.dp),
                 cardShape = squircleShape(16.dp),
-                chipShape = squircleShape(RedCornerRadius.pill),
+                chipShape = squircleShape(ZigCornerRadius.pill),
                 surfaceColor = redColors.surfaceElevated,
                 borderColor = redColors.border,
-                accentColor = redColors.accentRed,
-                accentSubtleColor = redColors.accentRedSubtle,
+                accentColor = redColors.accentZig,
+                accentSubtleColor = redColors.accentZigSubtle,
                 signalDotColor = redColors.accentGold
             )
         }
@@ -155,11 +155,11 @@ internal fun AntarFloatingStatusOverlay(
         verticalAlignment = Alignment.Top
     ) {
         if (showUi && settings.showTelemetryHud) {
-            RedSurface(
+            ZigSurface(
                 shape = chrome.chipShape,
                 color = chrome.surfaceColor,
                 border = BorderStroke(1.dp, chrome.borderColor),
-                elevation = RedElevation.popover,
+                elevation = ZigElevation.popover,
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .testTag("antar_telemetry_pill")
@@ -175,8 +175,8 @@ internal fun AntarFloatingStatusOverlay(
                             .clip(CircleShape)
                             .background(
                                 when {
-                                    telemetry.insideHorizon -> RedTheme.colors.statusError
-                                    settings.paused -> RedTheme.colors.statusWarning
+                                    telemetry.insideHorizon -> ZigTheme.colors.statusError
+                                    settings.paused -> ZigTheme.colors.statusWarning
                                     else -> chrome.signalDotColor
                                 }
                             )
@@ -202,11 +202,11 @@ internal fun AntarFloatingStatusOverlay(
                     }
                     Text(
                         text = summary,
-                        style = RedTypography.labelSmall.copy(
+                        style = ZigTypography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontFeatureSettings = "tnum"
                         ),
-                        color = RedTheme.colors.textPrimary,
+                        color = ZigTheme.colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -244,11 +244,11 @@ internal fun AntarFloatingStatusOverlay(
 
         // Minimalist HUD toggle button (44dp touch target)
         val eyeDesc = if (showUi) AntarStrings.hideHud(isPersian) else AntarStrings.showHud(isPersian)
-        RedSurface(
+        ZigSurface(
             shape = chrome.chipShape,
             color = chrome.surfaceColor.copy(alpha = if (showUi) 0.96f else 0.72f),
             border = BorderStroke(1.dp, chrome.borderColor),
-            elevation = RedElevation.popover,
+            elevation = ZigElevation.popover,
             onClick = onToggleShowUi,
             modifier = Modifier
                 .size(44.dp)
@@ -259,7 +259,7 @@ internal fun AntarFloatingStatusOverlay(
                 Icon(
                     imageVector = if (showUi) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = null,
-                    tint = RedTheme.colors.textPrimary,
+                    tint = ZigTheme.colors.textPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -283,7 +283,7 @@ private fun AntarInlineBadgeButton(
     ) {
         Text(
             text = label,
-            style = RedTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            style = ZigTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
             color = chrome.accentColor,
             maxLines = 1
         )
@@ -306,11 +306,11 @@ internal fun AntarQuickDockBar(
     onOpenControls: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    RedSurface(
+    ZigSurface(
         shape = chrome.sheetShape,
         color = chrome.surfaceColor,
         border = BorderStroke(1.dp, chrome.borderColor),
-        elevation = RedElevation.floating,
+        elevation = ZigElevation.floating,
         modifier = modifier.testTag("antar_quick_dock")
     ) {
         Row(
@@ -344,8 +344,8 @@ internal fun AntarQuickDockBar(
                         ?: AntarStrings.objectModeLabel(settings.objectMode, isPersian)
                     Text(
                         text = activeLabel,
-                        style = RedTypography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = RedTheme.colors.textPrimary,
+                        style = ZigTypography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = ZigTheme.colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -357,7 +357,7 @@ internal fun AntarQuickDockBar(
                 modifier = Modifier
                     .height(40.dp)
                     .clip(chrome.chipShape)
-                    .background(RedTheme.colors.textPrimary.copy(alpha = 0.07f))
+                    .background(ZigTheme.colors.textPrimary.copy(alpha = 0.07f))
                     .border(1.dp, chrome.borderColor, chrome.chipShape)
                     .clickable(onClick = onCycleCameraMode)
                     .padding(horizontal = 12.dp)
@@ -366,8 +366,8 @@ internal fun AntarQuickDockBar(
             ) {
                 Text(
                     text = AntarStrings.cameraModeLabel(settings.cameraMode, isPersian),
-                    style = RedTypography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                    color = RedTheme.colors.textPrimary,
+                    style = ZigTypography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                    color = ZigTheme.colors.textPrimary,
                     maxLines = 1
                 )
             }
@@ -420,7 +420,7 @@ private fun AntarIconButton(
             .clip(chrome.chipShape)
             .background(
                 if (active) chrome.accentSubtleColor
-                else RedTheme.colors.textPrimary.copy(alpha = 0.07f)
+                else ZigTheme.colors.textPrimary.copy(alpha = 0.07f)
             )
             .border(
                 1.dp,
@@ -435,7 +435,7 @@ private fun AntarIconButton(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = if (active) chrome.accentColor else RedTheme.colors.textPrimary,
+            tint = if (active) chrome.accentColor else ZigTheme.colors.textPrimary,
             modifier = Modifier.size(19.dp)
         )
     }
@@ -462,11 +462,11 @@ internal fun AntarControlPanel(
     maxHeight: Dp,
     modifier: Modifier = Modifier
 ) {
-    RedSurface(
+    ZigSurface(
         shape = chrome.sheetShape,
         color = chrome.surfaceColor,
         border = BorderStroke(1.dp, chrome.borderColor),
-        elevation = RedElevation.modal,
+        elevation = ZigElevation.modal,
         modifier = modifier
             .heightIn(max = maxHeight)
             .testTag("antar_control_panel")
@@ -485,15 +485,15 @@ internal fun AntarControlPanel(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = AntarStrings.title(isPersian),
-                        style = RedTypography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = RedTheme.colors.textPrimary,
+                        style = ZigTypography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = ZigTheme.colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = AntarStrings.subtitle(isPersian),
-                        style = RedTypography.labelSmall,
-                        color = RedTheme.colors.textSecondary,
+                        style = ZigTypography.labelSmall,
+                        color = ZigTheme.colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -527,7 +527,7 @@ internal fun AntarControlPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(chrome.cardShape)
-                    .background(RedTheme.colors.textPrimary.copy(alpha = 0.06f))
+                    .background(ZigTheme.colors.textPrimary.copy(alpha = 0.06f))
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -552,10 +552,10 @@ internal fun AntarControlPanel(
                     ) {
                         Text(
                             text = AntarStrings.tabLabel(tab, isPersian),
-                            style = RedTypography.labelSmall.copy(
+                            style = ZigTypography.labelSmall.copy(
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                             ),
-                            color = if (selected) chrome.accentColor else RedTheme.colors.textSecondary,
+                            color = if (selected) chrome.accentColor else ZigTheme.colors.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -673,7 +673,7 @@ private fun SceneTabContent(
                     .clip(chrome.cardShape)
                     .background(
                         if (selected) chrome.accentSubtleColor
-                        else RedTheme.colors.textPrimary.copy(alpha = 0.05f)
+                        else ZigTheme.colors.textPrimary.copy(alpha = 0.05f)
                     )
                     .border(
                         1.dp,
@@ -692,13 +692,13 @@ private fun SceneTabContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = AntarStrings.presetTitle(preset, isPersian),
-                            style = RedTypography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (selected) chrome.accentColor else RedTheme.colors.textPrimary
+                            style = ZigTypography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = if (selected) chrome.accentColor else ZigTheme.colors.textPrimary
                         )
                         Text(
                             text = AntarStrings.presetSubtitle(preset, isPersian),
-                            style = RedTypography.labelSmall,
-                            color = RedTheme.colors.textSecondary
+                            style = ZigTypography.labelSmall,
+                            color = ZigTheme.colors.textSecondary
                         )
                     }
                     if (selected) {
@@ -880,8 +880,8 @@ private fun SpacetimeTabContent(
 
         Text(
             text = AntarStrings.paramMass(isPersian),
-            style = RedTypography.labelMedium,
-            color = RedTheme.colors.textSecondary
+            style = ZigTypography.labelMedium,
+            color = ZigTheme.colors.textSecondary
         )
         Row(
             modifier = Modifier
@@ -1209,8 +1209,8 @@ private fun ViewTouchTabContent(
 
     Text(
         text = AntarStrings.paramQuality(isPersian),
-        style = RedTypography.labelMedium,
-        color = RedTheme.colors.textSecondary
+        style = ZigTypography.labelMedium,
+        color = ZigTheme.colors.textSecondary
     )
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1238,14 +1238,14 @@ private fun ViewTouchTabContent(
         modifier = Modifier
             .fillMaxWidth()
             .clip(chrome.cardShape)
-            .background(RedTheme.colors.textPrimary.copy(alpha = 0.05f))
+            .background(ZigTheme.colors.textPrimary.copy(alpha = 0.05f))
             .border(1.dp, chrome.borderColor, chrome.cardShape)
             .padding(12.dp)
     ) {
         Text(
             text = AntarStrings.gestureSummary(isPersian),
-            style = RedTypography.labelSmall,
-            color = RedTheme.colors.textSecondary
+            style = ZigTypography.labelSmall,
+            color = ZigTheme.colors.textSecondary
         )
     }
 
@@ -1303,8 +1303,8 @@ private fun ViewTouchTabContent(
 private fun AntarSectionHeader(title: String) {
     Text(
         text = title,
-        style = RedTypography.labelMedium.copy(fontWeight = FontWeight.Bold),
-        color = RedTheme.colors.textPrimary,
+        style = ZigTypography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        color = ZigTheme.colors.textPrimary,
         modifier = Modifier.padding(top = 4.dp)
     )
 }
@@ -1319,21 +1319,21 @@ private fun AntarObservableCard(
     Box(
         modifier = modifier
             .clip(chrome.cardShape)
-            .background(RedTheme.colors.textPrimary.copy(alpha = 0.05f))
+            .background(ZigTheme.colors.textPrimary.copy(alpha = 0.05f))
             .border(1.dp, chrome.borderColor, chrome.cardShape)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = label,
-                style = RedTypography.labelSmall,
-                color = RedTheme.colors.textSecondary,
+                style = ZigTypography.labelSmall,
+                color = ZigTheme.colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = value,
-                style = RedTypography.titleSmall.copy(
+                style = ZigTypography.titleSmall.copy(
                     fontWeight = FontWeight.Bold,
                     fontFeatureSettings = "tnum"
                 ),
@@ -1357,7 +1357,7 @@ private fun AntarChoiceChip(
             .clip(chrome.chipShape)
             .background(
                 if (selected) chrome.accentSubtleColor
-                else RedTheme.colors.textPrimary.copy(alpha = 0.05f)
+                else ZigTheme.colors.textPrimary.copy(alpha = 0.05f)
             )
             .border(
                 1.dp,
@@ -1370,10 +1370,10 @@ private fun AntarChoiceChip(
     ) {
         Text(
             text = label,
-            style = RedTypography.labelSmall.copy(
+            style = ZigTypography.labelSmall.copy(
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
             ),
-            color = if (selected) chrome.accentColor else RedTheme.colors.textPrimary,
+            color = if (selected) chrome.accentColor else ZigTheme.colors.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -1397,8 +1397,8 @@ private fun AntarSliderRow(
         ) {
             Text(
                 text = label,
-                style = RedTypography.bodySmall,
-                color = RedTheme.colors.textPrimary,
+                style = ZigTypography.bodySmall,
+                color = ZigTheme.colors.textPrimary,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1406,7 +1406,7 @@ private fun AntarSliderRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = valueText,
-                style = RedTypography.labelMedium.copy(
+                style = ZigTypography.labelMedium.copy(
                     fontWeight = FontWeight.SemiBold,
                     fontFeatureSettings = "tnum"
                 ),
@@ -1420,7 +1420,7 @@ private fun AntarSliderRow(
             colors = SliderDefaults.colors(
                 thumbColor = chrome.accentColor,
                 activeTrackColor = chrome.accentColor,
-                inactiveTrackColor = RedTheme.colors.textPrimary.copy(alpha = 0.16f)
+                inactiveTrackColor = ZigTheme.colors.textPrimary.copy(alpha = 0.16f)
             )
         )
     }
@@ -1444,8 +1444,8 @@ private fun AntarSwitchRow(
     ) {
         Text(
             text = label,
-            style = RedTypography.bodySmall,
-            color = RedTheme.colors.textPrimary,
+            style = ZigTypography.bodySmall,
+            color = ZigTheme.colors.textPrimary,
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -1455,8 +1455,8 @@ private fun AntarSwitchRow(
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
                 checkedTrackColor = chrome.accentColor,
-                uncheckedThumbColor = RedTheme.colors.textSecondary,
-                uncheckedTrackColor = RedTheme.colors.textPrimary.copy(alpha = 0.14f)
+                uncheckedThumbColor = ZigTheme.colors.textSecondary,
+                uncheckedTrackColor = ZigTheme.colors.textPrimary.copy(alpha = 0.14f)
             )
         )
     }
@@ -1492,7 +1492,7 @@ private fun AntarActionRowButton(
             )
             Text(
                 text = label,
-                style = RedTypography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = ZigTypography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = chrome.accentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

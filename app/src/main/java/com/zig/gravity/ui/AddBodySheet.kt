@@ -20,7 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.alijafari.red.astronomy.ui.components.HideStatusBar
+import com.zig.astronomy.ui.components.HideStatusBar
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alijafari.red.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.ui.theme.squircleShape
 import com.zig.gravity.physics.EngineConstants
 import com.zig.gravity.sim.BodyCatalog
 import com.zig.gravity.sim.SimulationViewModel

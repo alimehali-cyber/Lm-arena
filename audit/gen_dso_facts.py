@@ -10,7 +10,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DST = os.path.join(ROOT, "app/src/main/java/com/alijafari/red/astronomy/data/catalog/DeepSkyGeneratedFacts.kt")
+DST = os.path.join(ROOT, "app/src/main/java/com/zig/astronomy/data/catalog/DeepSkyGeneratedFacts.kt")
 
 facts = {}
 for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dso_facts_batch*.py"))):
@@ -31,7 +31,7 @@ def emit_list(items):
 
 
 lines = [
-    "package com.alijafari.red.astronomy.data.catalog",
+    "package com.zig.astronomy.data.catalog",
     "",
     "/**",
     " * Hand-authored, object-specific bilingual fact sets for the 205 deep-sky objects that were",

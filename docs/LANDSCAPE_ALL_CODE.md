@@ -34,37 +34,37 @@ the Sky Canvas host, the Python preview tools, and the landscape tests.
 
 | # | Original file | Lines | Bytes | SHA-256 (12) |
 |---|---|---:|---:|---|
-| 1 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SceneGroundRenderer.kt` | 2,479 | 130,555 | `fb4dc67335ce` |
-| 2 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/LandscapeProfile.kt` | 616 | 27,588 | `29447afaf71d` |
-| 3 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/LandscapeRenderer.kt` | 279 | 11,862 | `4474eb4b57da` |
-| 4 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/ScenePalette.kt` | 155 | 7,755 | `c25072447160` |
-| 5 | `app/src/main/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisMilAzhdaha.kt` | 2,500 | 152,303 | `f62068ac433b` |
-| 6 | `app/src/main/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisLandscape.kt` | 150 | 7,405 | `9bea051d34eb` |
-| 7 | `app/src/main/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisTextureView.kt` | 309 | 14,060 | `522abe310267` |
-| 8 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/PersepolisFraming.kt` | 305 | 17,047 | `4a466440676a` |
-| 9 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkySceneComposition.kt` | 74 | 3,038 | `49c29056d873` |
-| 10 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkySceneModel.kt` | 160 | 7,419 | `ff740b9058ee` |
-| 11 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkySceneRenderer.kt` | 291 | 14,197 | `f9717db9702b` |
-| 12 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/CloudVeilRenderer.kt` | 181 | 8,133 | `eaef692276c1` |
-| 13 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkyProjection.kt` | 214 | 10,138 | `dac66096e21a` |
-| 14 | `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/HeroSkyProjection.kt` | 117 | 4,940 | `bc1b949e955d` |
-| 15 | `app/src/main/java/com/alijafari/red/astronomy/ui/components/HeroSkyCanvas.kt` | 1,040 | 52,923 | `2373a2ec926e` |
-| 16 | `app/src/main/java/com/alijafari/red/astronomy/MainActivity.kt` | 400 | 21,430 | `8ca6bfacd6a7` |
-| 17 | `app/src/main/java/com/alijafari/red/astronomy/ui/components/PremiumSplashScreen.kt` | 429 | 14,389 | `4d7982b6d56e` |
-| 18 | `app/src/main/java/com/alijafari/red/astronomy/ui/screens/HomeScreen.kt` | 1,343 | 64,796 | `0f8dfd0df8e6` |
+| 1 | `app/src/main/java/com/zig/astronomy/ui/rendering/SceneGroundRenderer.kt` | 2,479 | 130,555 | `fb4dc67335ce` |
+| 2 | `app/src/main/java/com/zig/astronomy/ui/rendering/LandscapeProfile.kt` | 616 | 27,588 | `29447afaf71d` |
+| 3 | `app/src/main/java/com/zig/astronomy/ui/rendering/LandscapeRenderer.kt` | 279 | 11,862 | `4474eb4b57da` |
+| 4 | `app/src/main/java/com/zig/astronomy/ui/rendering/ScenePalette.kt` | 155 | 7,755 | `c25072447160` |
+| 5 | `app/src/main/java/com/zig/astronomy/ui/persepolis/PersepolisMilAzhdaha.kt` | 2,500 | 152,303 | `f62068ac433b` |
+| 6 | `app/src/main/java/com/zig/astronomy/ui/persepolis/PersepolisLandscape.kt` | 150 | 7,405 | `9bea051d34eb` |
+| 7 | `app/src/main/java/com/zig/astronomy/ui/persepolis/PersepolisTextureView.kt` | 309 | 14,060 | `522abe310267` |
+| 8 | `app/src/main/java/com/zig/astronomy/ui/rendering/PersepolisFraming.kt` | 305 | 17,047 | `4a466440676a` |
+| 9 | `app/src/main/java/com/zig/astronomy/ui/rendering/SkySceneComposition.kt` | 74 | 3,038 | `49c29056d873` |
+| 10 | `app/src/main/java/com/zig/astronomy/ui/rendering/SkySceneModel.kt` | 160 | 7,419 | `ff740b9058ee` |
+| 11 | `app/src/main/java/com/zig/astronomy/ui/rendering/SkySceneRenderer.kt` | 291 | 14,197 | `f9717db9702b` |
+| 12 | `app/src/main/java/com/zig/astronomy/ui/rendering/CloudVeilRenderer.kt` | 181 | 8,133 | `eaef692276c1` |
+| 13 | `app/src/main/java/com/zig/astronomy/ui/rendering/SkyProjection.kt` | 214 | 10,138 | `dac66096e21a` |
+| 14 | `app/src/main/java/com/zig/astronomy/ui/rendering/HeroSkyProjection.kt` | 117 | 4,940 | `bc1b949e955d` |
+| 15 | `app/src/main/java/com/zig/astronomy/ui/components/HeroSkyCanvas.kt` | 1,040 | 52,923 | `2373a2ec926e` |
+| 16 | `app/src/main/java/com/zig/astronomy/MainActivity.kt` | 400 | 21,430 | `8ca6bfacd6a7` |
+| 17 | `app/src/main/java/com/zig/astronomy/ui/components/PremiumSplashScreen.kt` | 429 | 14,389 | `4d7982b6d56e` |
+| 18 | `app/src/main/java/com/zig/astronomy/ui/screens/HomeScreen.kt` | 1,343 | 64,796 | `0f8dfd0df8e6` |
 | 19 | `tools/persepolis/render_framing_preview.py` | 1,386 | 68,427 | `71c904044d21` |
 | 20 | `tools/persepolis/verify_framing.py` | 464 | 20,062 | `324540afbca4` |
-| 21 | `app/src/test/java/com/alijafari/red/astronomy/ui/rendering/LandscapeProfileTest.kt` | 417 | 20,357 | `b77abd71a3f8` |
-| 22 | `app/src/test/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisFramingTest.kt` | 309 | 15,093 | `c70a86fa2fa7` |
-| 23 | `app/src/test/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisHostingGuardTest.kt` | 67 | 3,030 | `dce6b22a5c04` |
-| 24 | `app/src/test/java/com/alijafari/red/astronomy/ui/rendering/CloudVeilRendererTest.kt` | 42 | 2,048 | `eb75fe81b717` |
+| 21 | `app/src/test/java/com/zig/astronomy/ui/rendering/LandscapeProfileTest.kt` | 417 | 20,357 | `b77abd71a3f8` |
+| 22 | `app/src/test/java/com/zig/astronomy/ui/persepolis/PersepolisFramingTest.kt` | 309 | 15,093 | `c70a86fa2fa7` |
+| 23 | `app/src/test/java/com/zig/astronomy/ui/persepolis/PersepolisHostingGuardTest.kt` | 67 | 3,030 | `dce6b22a5c04` |
+| 24 | `app/src/test/java/com/zig/astronomy/ui/rendering/CloudVeilRendererTest.kt` | 42 | 2,048 | `eb75fe81b717` |
 
 # 1 — Landscape core: ground, Nurabad mountains, grass field, river & water, trees & vegetation
 
-## 1. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SceneGroundRenderer.kt`
+## 1. `app/src/main/java/com/zig/astronomy/ui/rendering/SceneGroundRenderer.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -74,7 +74,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.domain.SkyCanvasTheme
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -2545,10 +2545,10 @@ object SceneGroundRenderer {
 }
 ```
 
-## 2. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/LandscapeProfile.kt`
+## 2. `app/src/main/java/com/zig/astronomy/ui/rendering/LandscapeProfile.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -3166,10 +3166,10 @@ internal object LandscapeProfile {
 }
 ```
 
-## 3. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/LandscapeRenderer.kt`
+## 3. `app/src/main/java/com/zig/astronomy/ui/rendering/LandscapeRenderer.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -3180,7 +3180,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.sin
 
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.domain.SkyCanvasTheme
 
 object LandscapeRenderer {
 
@@ -3450,14 +3450,14 @@ object LandscapeRenderer {
 }
 ```
 
-## 4. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/ScenePalette.kt`
+## 4. `app/src/main/java/com/zig/astronomy/ui/rendering/ScenePalette.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.domain.SkyCanvasTheme
 
 /**
  * Colours shared by the three art layers of the full-bleed scene: the ground band, the cloud veils and
@@ -3612,10 +3612,10 @@ internal fun scenePalette(theme: SkyCanvasTheme, lighting: LightingState): Scene
 
 # 2 — Persepolis & Mil-e Azhdaha (relief geometry, GL layer, hosting, framing)
 
-## 5. `app/src/main/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisMilAzhdaha.kt`
+## 5. `app/src/main/java/com/zig/astronomy/ui/persepolis/PersepolisMilAzhdaha.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.persepolis
+package com.zig.astronomy.ui.persepolis
 
 // ============================================================================
 // ZIG INTEGRATION NOTE (the only changes from the file as supplied)
@@ -3677,7 +3677,7 @@ package com.alijafari.red.astronomy.ui.persepolis
 //
 // Hosting, framing and the Sun/Moon feed live outside this file: see
 // PersepolisLandscape (Compose host) and
-// com.alijafari.red.astronomy.ui.rendering.PersepolisFraming (placement
+// com.zig.astronomy.ui.rendering.PersepolisFraming (placement
 // math), and docs/PERSEPOLIS_LANDSCAPE.md for the integration record.
 // ============================================================================
 
@@ -3842,7 +3842,7 @@ import kotlin.math.sqrt
  * Option A — transparent overlay view (simplest). Put [PersepolisTextureView] as
  * the top child of the FrameLayout that holds your sky, e.g. in XML:
  *
- *   <com.alijafari.red.astronomy.ui.persepolis.PersepolisTextureView
+ *   <com.zig.astronomy.ui.persepolis.PersepolisTextureView
  *       android:id="@+id/persepolis_mil_azhdaha"
  *       android:layout_width="match_parent"
  *       android:layout_height="240dp"
@@ -6117,10 +6117,10 @@ class PersepolisMilAzhdahaScene {
 // ============================================================================
 ```
 
-## 6. `app/src/main/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisLandscape.kt`
+## 6. `app/src/main/java/com/zig/astronomy/ui/persepolis/PersepolisLandscape.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.persepolis
+package com.zig.astronomy.ui.persepolis
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -6134,13 +6134,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
-import com.alijafari.red.astronomy.ui.rendering.PersepolisFraming
-import com.alijafari.red.astronomy.ui.rendering.SkySceneFrame
+import com.zig.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.ui.rendering.PersepolisFraming
+import com.zig.astronomy.ui.rendering.SkySceneFrame
 
 /**
  * Feature gate for the combined Persepolis + Mil-e Azhdaha landscape, mirroring
- * [com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaFeature].
+ * [com.zig.astronomy.ui.skypanorama.SkyPanoramaFeature].
  *
  * The two ruins are realistically lit limestone reliefs, so they belong to the two photographic
  * themes. The
@@ -6272,10 +6272,10 @@ fun PersepolisLandscape(
 }
 ```
 
-## 7. `app/src/main/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisTextureView.kt`
+## 7. `app/src/main/java/com/zig/astronomy/ui/persepolis/PersepolisTextureView.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.persepolis
+package com.zig.astronomy.ui.persepolis
 
 import android.content.Context
 import android.graphics.SurfaceTexture
@@ -6304,8 +6304,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * A TextureView rasterises into the window like any other view, so the relief now honours
  * Compose z-order, clipping and scrolling exactly like the painted layers around it — the
  * search scrim dims it, overlays cover it, and it scrolls with the Home feed. The trade is
- * the cost other GL hosts in this app already accept ([com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaSurfaceView],
- * [com.alijafari.red.astronomy.ar.android.ArSkyGlView]): one texture copy per presented
+ * the cost other GL hosts in this app already accept ([com.zig.astronomy.ui.skypanorama.SkyPanoramaSurfaceView],
+ * [com.zig.astronomy.ar.android.ArSkyGlView]): one texture copy per presented
  * frame, and a hand-owned EGL lifecycle instead of the framework-managed one.
  *
  * The scene itself is untouched: [PersepolisMilAzhdahaScene.init] / `draw` / `release` stay
@@ -6586,10 +6586,10 @@ class PersepolisTextureView(context: Context) : TextureView(context), TextureVie
 }
 ```
 
-## 8. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/PersepolisFraming.kt`
+## 8. `app/src/main/java/com/zig/astronomy/ui/rendering/PersepolisFraming.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import kotlin.math.max
 import kotlin.math.min
@@ -6598,7 +6598,7 @@ import kotlin.math.min
  * Placement of the combined Persepolis + Mil-e Azhdaha relief inside the full-bleed Home scene.
  *
  * The combined model
- * ([com.alijafari.red.astronomy.ui.persepolis.PersepolisMilAzhdahaScene]) owns its fixed camera
+ * ([com.zig.astronomy.ui.persepolis.PersepolisMilAzhdahaScene]) owns its fixed camera
  * and takes three framing inputs: how many metres of world width the viewport shows
  * (`visibleWidthMeters`), where the Persepolis platform's front toe — world point (0, 0, 8) —
  * lands vertically (`baseFractionFromTop`), and where the combined frame's anchor, world point
@@ -6898,10 +6898,10 @@ object PersepolisFraming {
 
 # 3 — Scene composition, projections, cloud veil & Sky Canvas hosting
 
-## 9. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkySceneComposition.kt`
+## 9. `app/src/main/java/com/zig/astronomy/ui/rendering/SkySceneComposition.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 /**
  * Geometry of the full-bleed Home scene.
@@ -6977,21 +6977,21 @@ data class SceneComposition(
 }
 ```
 
-## 10. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkySceneModel.kt`
+## 10. `app/src/main/java/com/zig/astronomy/ui/rendering/SkySceneModel.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
-import com.alijafari.red.astronomy.ar.core.ArObserver
-import com.alijafari.red.astronomy.ar.core.ArSkySceneComputer
-import com.alijafari.red.astronomy.astro_engine.CoordinateEngine
-import com.alijafari.red.astronomy.astro_engine.GalacticEngine
-import com.alijafari.red.astronomy.astro_engine.MoonEngine
-import com.alijafari.red.astronomy.astro_engine.PlanetEngine
-import com.alijafari.red.astronomy.astro_engine.SunEngine
-import com.alijafari.red.astronomy.astro_engine.TimeEngine
-import com.alijafari.red.astronomy.data.catalog.AstronomyCatalog
-import com.alijafari.red.astronomy.domain.CelestialObject
+import com.zig.astronomy.ar.core.ArObserver
+import com.zig.astronomy.ar.core.ArSkySceneComputer
+import com.zig.astronomy.astro_engine.CoordinateEngine
+import com.zig.astronomy.astro_engine.GalacticEngine
+import com.zig.astronomy.astro_engine.MoonEngine
+import com.zig.astronomy.astro_engine.PlanetEngine
+import com.zig.astronomy.astro_engine.SunEngine
+import com.zig.astronomy.astro_engine.TimeEngine
+import com.zig.astronomy.data.catalog.AstronomyCatalog
+import com.zig.astronomy.domain.CelestialObject
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.cos
@@ -7142,16 +7142,16 @@ object SkySceneModel {
 }
 ```
 
-## 11. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkySceneRenderer.kt`
+## 11. `app/src/main/java/com/zig/astronomy/ui/rendering/SkySceneRenderer.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
-import com.alijafari.red.astronomy.ui.persepolis.PersepolisFeature
+import com.zig.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.ui.persepolis.PersepolisFeature
 
 /**
  * Draws the shared Sky Canvas layers for a [SkySceneFrame]: atmosphere, Milky Way, stars, Sun, Moon,
@@ -7171,7 +7171,7 @@ object SkySceneRenderer {
      * ([towardsNorth]) or celestial west, in the AR frame of [sunMoon] (true equator of date), so the
      * photographic Moon is oriented exactly as the AR screen orients it.
      */
-    internal fun offsetAltAz(sunMoon: com.alijafari.red.astronomy.ar.core.ArSkySceneComputer.SunMoon, towardsNorth: Boolean): Pair<Double, Double> {
+    internal fun offsetAltAz(sunMoon: com.zig.astronomy.ar.core.ArSkySceneComputer.SunMoon, towardsNorth: Boolean): Pair<Double, Double> {
         val u = sunMoon.moon.placed.enu
         val pole = sunMoon.frame.enuFromTod.let { m -> doubleArrayOf(m[2], m[5], m[8]) }
         // North tangent n = pole − (pole·u)u; east e = n × u (so that e × n = u); west = −e.
@@ -7438,10 +7438,10 @@ object SkySceneRenderer {
 }
 ```
 
-## 12. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/CloudVeilRenderer.kt`
+## 12. `app/src/main/java/com/zig/astronomy/ui/rendering/CloudVeilRenderer.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import android.graphics.Bitmap
 import android.graphics.PorterDuff
@@ -7455,7 +7455,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.domain.SkyCanvasTheme
 
 /**
  * Slow-drifting cloud veils for the full-bleed Home scene.
@@ -7624,15 +7624,15 @@ private object CloudSprites {
 }
 ```
 
-## 13. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/SkyProjection.kt`
+## 13. `app/src/main/java/com/zig/astronomy/ui/rendering/SkyProjection.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import androidx.compose.ui.geometry.Offset
-import com.alijafari.red.astronomy.astro_engine.CoordinateEngine
-import com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaFraming
-import com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaMath
+import com.zig.astronomy.astro_engine.CoordinateEngine
+import com.zig.astronomy.ui.skypanorama.SkyPanoramaFraming
+import com.zig.astronomy.ui.skypanorama.SkyPanoramaMath
 import kotlin.math.atan2
 import kotlin.math.sqrt
 import kotlin.math.tan
@@ -7843,15 +7843,15 @@ enum class SkyRenderTarget(
 }
 ```
 
-## 14. `app/src/main/java/com/alijafari/red/astronomy/ui/rendering/HeroSkyProjection.kt`
+## 14. `app/src/main/java/com/zig/astronomy/ui/rendering/HeroSkyProjection.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import androidx.compose.ui.geometry.Offset
 
 /**
- * Shared HeroSky Projection Model for RED Astronomical Canvas.
+ * Shared HeroSky Projection Model for ZIG Astronomical Canvas.
  *
  * Defines the unified equator-facing visual projection:
  * - In Northern Hemisphere (latitude >= 0°):
@@ -7965,10 +7965,10 @@ object HeroSkyProjection {
 }
 ```
 
-## 15. `app/src/main/java/com/alijafari/red/astronomy/ui/components/HeroSkyCanvas.kt`
+## 15. `app/src/main/java/com/zig/astronomy/ui/components/HeroSkyCanvas.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.components
+package com.zig.astronomy.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
@@ -8012,28 +8012,28 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alijafari.red.astronomy.astro_engine.*
-import com.alijafari.red.astronomy.domain.AppLanguage
-import com.alijafari.red.astronomy.domain.ObjectType
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
-import com.alijafari.red.astronomy.domain.TimeMachineMode
-import com.alijafari.red.astronomy.ui.MainUiState
-import com.alijafari.red.astronomy.ui.MainViewModel
-import com.alijafari.red.astronomy.ui.persepolis.PersepolisFeature
-import com.alijafari.red.astronomy.ui.persepolis.PersepolisLandscape
-import com.alijafari.red.astronomy.ui.rendering.*
-import com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaFeature
-import com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaLayer
-import com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaState
-import com.alijafari.red.astronomy.ui.skypanorama.SkyPanoramaStatus
+import com.zig.astronomy.astro_engine.*
+import com.zig.astronomy.domain.AppLanguage
+import com.zig.astronomy.domain.ObjectType
+import com.zig.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.domain.TimeMachineMode
+import com.zig.astronomy.ui.MainUiState
+import com.zig.astronomy.ui.MainViewModel
+import com.zig.astronomy.ui.persepolis.PersepolisFeature
+import com.zig.astronomy.ui.persepolis.PersepolisLandscape
+import com.zig.astronomy.ui.rendering.*
+import com.zig.astronomy.ui.skypanorama.SkyPanoramaFeature
+import com.zig.astronomy.ui.skypanorama.SkyPanoramaLayer
+import com.zig.astronomy.ui.skypanorama.SkyPanoramaState
+import com.zig.astronomy.ui.skypanorama.SkyPanoramaStatus
 import androidx.compose.ui.graphics.Brush
-import com.alijafari.red.astronomy.ui.theme.LiquidGlassDefaults
-import com.alijafari.red.astronomy.ui.theme.LocalAppFontFamily
-import com.alijafari.red.astronomy.ui.theme.RedCornerRadius
-import com.alijafari.red.astronomy.ui.theme.RedShapes
-import com.alijafari.red.astronomy.ui.theme.liquidGlass
-import com.alijafari.red.astronomy.ui.theme.squircleShape
-import com.alijafari.red.astronomy.util.toPersianDigits
+import com.zig.astronomy.ui.theme.LiquidGlassDefaults
+import com.zig.astronomy.ui.theme.LocalAppFontFamily
+import com.zig.astronomy.ui.theme.ZigCornerRadius
+import com.zig.astronomy.ui.theme.ZigShapes
+import com.zig.astronomy.ui.theme.liquidGlass
+import com.zig.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.util.toPersianDigits
 import java.util.Locale
 import kotlin.math.*
 import kotlin.random.Random
@@ -8296,7 +8296,7 @@ fun HeroSkyCanvas(
             // The scene is full-bleed and its tail (see SCENE TAIL below) deliberately
             // paints past the bottom edge, so the scene must not be clipped to its own
             // bounds. The card and viewer keep their squircle.
-            .then(if (isScene) Modifier else Modifier.clip(squircleShape(RedCornerRadius.window)))
+            .then(if (isScene) Modifier else Modifier.clip(squircleShape(ZigCornerRadius.window)))
             .testTag("hero_sky_canvas_container")
             .pointerInput(Unit) {
                 detectTapGestures { tapOffset ->
@@ -8446,7 +8446,7 @@ fun HeroSkyCanvas(
                 state = skyPanoramaState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(if (isScene) RectangleShape else squircleShape(RedCornerRadius.window)),
+                    .clip(if (isScene) RectangleShape else squircleShape(ZigCornerRadius.window)),
                 onStatusChanged = { status -> panoramaReady = status == SkyPanoramaStatus.READY }
             )
         }
@@ -8781,7 +8781,7 @@ fun HeroSkyCanvas(
                             viewModel.openObjectDetailById(idToOpen, simulatedTimeMs)
                         }
                     },
-                    shape = RedShapes.capsule,
+                    shape = ZigShapes.capsule,
                     color = Color(0xE6101727),
                     border = BorderStroke(1.dp, accent.copy(alpha = 0.72f)),
                     shadowElevation = 14.dp,
@@ -8877,7 +8877,7 @@ fun HeroSkyCanvas(
             ) {
                 // Stationary Current / Simulated Time pill
                 Surface(
-                    shape = RedShapes.capsule,
+                    shape = ZigShapes.capsule,
                     color = Color(0x66000000),
                     border = BorderStroke(
                         width = if (isTimeOffsetActive) 0.8.dp else 0.5.dp,
@@ -8941,7 +8941,7 @@ fun HeroSkyCanvas(
                     if (isFa) it.toPersianDigits() else it
                 }
                 Surface(
-                    shape = RedShapes.capsule,
+                    shape = ZigShapes.capsule,
                     color = Color(0x66000000),
                     border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.25f))
                 ) {
@@ -9012,10 +9012,10 @@ private fun skyConditionLabel(sunAltitudeDeg: Double, isFa: Boolean): String = w
 
 # 4 — App wiring that hosts the landscape (entry / splash / home screen)
 
-## 16. `app/src/main/java/com/alijafari/red/astronomy/MainActivity.kt`
+## 16. `app/src/main/java/com/zig/astronomy/MainActivity.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy
+package com.zig.astronomy
 
 import android.content.Intent
 import android.os.Bundle
@@ -9054,27 +9054,27 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alijafari.red.astronomy.domain.AppLanguage
-import com.alijafari.red.astronomy.ui.MainViewModel
-import com.alijafari.red.astronomy.ui.backdrop.AppBackdropMode
-import com.alijafari.red.astronomy.ui.backdrop.LiveSkyBackdrop
-import com.alijafari.red.astronomy.ui.backdrop.PhotoBackdrop
-import com.alijafari.red.astronomy.ui.components.FavoritesHistoryDialog
-import com.alijafari.red.astronomy.ui.components.LocationSelectorDialog
-import com.alijafari.red.astronomy.ui.components.MoonDetailWindow
-import com.alijafari.red.astronomy.ui.components.ObjectDetailModal
-import com.alijafari.red.astronomy.ui.components.SafeAppLogo
-import com.alijafari.red.astronomy.ui.components.SettingsDialog
-import com.alijafari.red.astronomy.ui.screens.*
-import com.alijafari.red.astronomy.ui.theme.REDTheme
-import com.alijafari.red.astronomy.util.LocaleHelper
+import com.zig.astronomy.domain.AppLanguage
+import com.zig.astronomy.ui.MainViewModel
+import com.zig.astronomy.ui.backdrop.AppBackdropMode
+import com.zig.astronomy.ui.backdrop.LiveSkyBackdrop
+import com.zig.astronomy.ui.backdrop.PhotoBackdrop
+import com.zig.astronomy.ui.components.FavoritesHistoryDialog
+import com.zig.astronomy.ui.components.LocationSelectorDialog
+import com.zig.astronomy.ui.components.MoonDetailWindow
+import com.zig.astronomy.ui.components.ObjectDetailModal
+import com.zig.astronomy.ui.components.SafeAppLogo
+import com.zig.astronomy.ui.components.SettingsDialog
+import com.zig.astronomy.ui.screens.*
+import com.zig.astronomy.ui.theme.REDTheme
+import com.zig.astronomy.util.LocaleHelper
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
-import com.alijafari.red.astronomy.data.repository.TleRepository
-import com.alijafari.red.astronomy.data.worker.IssTleWorker
-import com.alijafari.red.astronomy.data.worker.TleSyncWorker
-import com.alijafari.red.astronomy.astro_engine.SatelliteEngine
+import com.zig.astronomy.data.repository.TleRepository
+import com.zig.astronomy.data.worker.IssTleWorker
+import com.zig.astronomy.data.worker.TleSyncWorker
+import com.zig.astronomy.astro_engine.SatelliteEngine
 
 class MainActivity : ComponentActivity() {
 
@@ -9105,7 +9105,7 @@ class MainActivity : ComponentActivity() {
             viewModel.selectTab(4) // Home tab
             viewModel.setShowMoonWindow(true)
         } else {
-            val celObj = com.alijafari.red.astronomy.data.catalog.AstronomyCatalog.getById(targetObjId)
+            val celObj = com.zig.astronomy.data.catalog.AstronomyCatalog.getById(targetObjId)
             if (celObj != null) {
                 viewModel.openObjectDetail(celObj)
             } else {
@@ -9141,15 +9141,15 @@ class MainActivity : ComponentActivity() {
             val isFa = uiState.language == AppLanguage.PERSIAN
             val layoutDirection = if (isFa) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-            val currentEffectiveTimeMs = if (uiState.timeMachineState.mode == com.alijafari.red.astronomy.domain.TimeMachineMode.SIMULATION) {
+            val currentEffectiveTimeMs = if (uiState.timeMachineState.mode == com.zig.astronomy.domain.TimeMachineMode.SIMULATION) {
                 uiState.timeMachineState.simulationTimeMs
             } else {
                 System.currentTimeMillis()
             }
 
             val sunAltitudeDeg = remember(uiState.userLocation, currentEffectiveTimeMs) {
-                com.alijafari.red.astronomy.astro_engine.SunEngine.getSunAltAz(
-                    com.alijafari.red.astronomy.astro_engine.TimeEngine.getJulianDate(currentEffectiveTimeMs),
+                com.zig.astronomy.astro_engine.SunEngine.getSunAltAz(
+                    com.zig.astronomy.astro_engine.TimeEngine.getJulianDate(currentEffectiveTimeMs),
                     uiState.userLocation.latitude,
                     uiState.userLocation.longitude
                 ).altitudeDeg
@@ -9171,7 +9171,7 @@ class MainActivity : ComponentActivity() {
                     // Orientation changes (including the sky viewer's landscape transition) recreate the
                     // Activity. Save this one-shot state across that recreation so the intro never reappears.
                     var showSplashScreen by rememberSaveable { mutableStateOf(true) }
-                    val isGlassActive = uiState.liquidGlassConfig.enabled && com.alijafari.red.astronomy.ui.theme.isLiquidGlassSupported()
+                    val isGlassActive = uiState.liquidGlassConfig.enabled && com.zig.astronomy.ui.theme.isLiquidGlassSupported()
                     val backdrop = if (isGlassActive) {
                         rememberLayerBackdrop()
                     } else {
@@ -9179,14 +9179,14 @@ class MainActivity : ComponentActivity() {
                     }
 
                     CompositionLocalProvider(
-                        com.alijafari.red.astronomy.ui.theme.LocalLiquidGlassEnabled provides (uiState.liquidGlassConfig.enabled && com.alijafari.red.astronomy.ui.theme.isLiquidGlassSupported()),
-                        com.alijafari.red.astronomy.ui.theme.LocalLiquidGlassConfig provides uiState.liquidGlassConfig,
-                        com.alijafari.red.astronomy.ui.theme.LocalLiquidGlassBackdrop provides backdrop
+                        com.zig.astronomy.ui.theme.LocalLiquidGlassEnabled provides (uiState.liquidGlassConfig.enabled && com.zig.astronomy.ui.theme.isLiquidGlassSupported()),
+                        com.zig.astronomy.ui.theme.LocalLiquidGlassConfig provides uiState.liquidGlassConfig,
+                        com.zig.astronomy.ui.theme.LocalLiquidGlassBackdrop provides backdrop
                     ) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(com.alijafari.red.astronomy.ui.theme.RedTheme.colors.background)
+                            .background(com.zig.astronomy.ui.theme.ZigTheme.colors.background)
                     ) {
                     Scaffold(
                         modifier = Modifier
@@ -9197,12 +9197,12 @@ class MainActivity : ComponentActivity() {
                         topBar = {
                             if (uiState.selectedTab != 4 && uiState.selectedTab != 3 &&
                                 !(uiState.selectedTab == 0 && com.zig.chal.ui.ChalAppChrome.ownsHeader)) {
-                                val isFa = uiState.language == com.alijafari.red.astronomy.domain.AppLanguage.PERSIAN
+                                val isFa = uiState.language == com.zig.astronomy.domain.AppLanguage.PERSIAN
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .statusBarsPadding()
-                                        .padding(horizontal = com.alijafari.red.astronomy.ui.theme.RedSpacing.lg, vertical = com.alijafari.red.astronomy.ui.theme.RedSpacing.sm),
+                                        .padding(horizontal = com.zig.astronomy.ui.theme.ZigSpacing.lg, vertical = com.zig.astronomy.ui.theme.ZigSpacing.sm),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -9211,15 +9211,15 @@ class MainActivity : ComponentActivity() {
                                         modifier = Modifier
                                             .size(36.dp)
                                             .clip(CircleShape)
-                                            .background(com.alijafari.red.astronomy.ui.theme.RedTheme.colors.surfaceElevated.copy(alpha = 0.7f))
-                                            .border(0.5.dp, com.alijafari.red.astronomy.ui.theme.RedTheme.colors.border.copy(alpha = 0.4f), CircleShape)
+                                            .background(com.zig.astronomy.ui.theme.ZigTheme.colors.surfaceElevated.copy(alpha = 0.7f))
+                                            .border(0.5.dp, com.zig.astronomy.ui.theme.ZigTheme.colors.border.copy(alpha = 0.4f), CircleShape)
                                             .testTag("tab_top_back_button")
                                     ) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                             contentDescription = "Back",
-                                            tint = com.alijafari.red.astronomy.ui.theme.RedTheme.colors.textPrimary,
-                                            modifier = Modifier.size(com.alijafari.red.astronomy.ui.theme.RedIconSize.sm)
+                                            tint = com.zig.astronomy.ui.theme.ZigTheme.colors.textPrimary,
+                                            modifier = Modifier.size(com.zig.astronomy.ui.theme.ZigIconSize.sm)
                                         )
                                     }
 
@@ -9231,8 +9231,8 @@ class MainActivity : ComponentActivity() {
 
                                     Text(
                                         text = pageTitle,
-                                        style = com.alijafari.red.astronomy.ui.theme.RedTypographyTokens.sectionHeading,
-                                        color = com.alijafari.red.astronomy.ui.theme.RedTheme.colors.textPrimary
+                                        style = com.zig.astronomy.ui.theme.ZigTypographyTokens.sectionHeading,
+                                        color = com.zig.astronomy.ui.theme.ZigTheme.colors.textPrimary
                                     )
 
                                     Spacer(modifier = Modifier.size(36.dp))
@@ -9261,7 +9261,7 @@ class MainActivity : ComponentActivity() {
                             LiveSkyBackdrop(
                                 enabled = uiState.appBackdropMode == AppBackdropMode.LIVE_SKY,
                                 selectedTab = uiState.selectedTab,
-                                isSimulation = uiState.timeMachineState.mode == com.alijafari.red.astronomy.domain.TimeMachineMode.SIMULATION,
+                                isSimulation = uiState.timeMachineState.mode == com.zig.astronomy.domain.TimeMachineMode.SIMULATION,
                                 simulationTimeMs = uiState.timeMachineState.simulationTimeMs,
                                 latitudeDeg = uiState.userLocation.latitude,
                                 longitudeDeg = uiState.userLocation.longitude,
@@ -9283,7 +9283,7 @@ class MainActivity : ComponentActivity() {
                                     .padding(top = if (liveSkyLayout) contentTopPadding else 0.dp)
                             ) {
                                 CompositionLocalProvider(
-                                    com.alijafari.red.astronomy.ui.theme.LocalLiquidGlassBackdrop provides null
+                                    com.zig.astronomy.ui.theme.LocalLiquidGlassBackdrop provides null
                                 ) {
                                     Crossfade(
                                         targetState = uiState.selectedTab,
@@ -9318,7 +9318,7 @@ class MainActivity : ComponentActivity() {
                     // Floating Navigation Bar with Real Kyant0 Liquid Glass Backdrop sampling.
                     // Hidden while an immersive screen (the Gravity Sandbox) owns the display.
                     if (!com.zig.gravity.ui.ImmersiveScreenState.active) {
-                    com.alijafari.red.astronomy.ui.components.FloatingBottomBar(
+                    com.zig.astronomy.ui.components.FloatingBottomBar(
                         backdrop = backdrop,
                         selectedTab = uiState.selectedTab,
                         onTabSelected = { viewModel.selectTab(it) },
@@ -9402,7 +9402,7 @@ class MainActivity : ComponentActivity() {
                       }
 
                       if (showSplashScreen) {
-                          com.alijafari.red.astronomy.ui.components.PremiumSplashScreen(
+                          com.zig.astronomy.ui.components.PremiumSplashScreen(
                               onSplashComplete = {
                                   showSplashScreen = false
                               }
@@ -9417,10 +9417,10 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-## 17. `app/src/main/java/com/alijafari/red/astronomy/ui/components/PremiumSplashScreen.kt`
+## 17. `app/src/main/java/com/zig/astronomy/ui/components/PremiumSplashScreen.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.components
+package com.zig.astronomy.ui.components
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -9443,15 +9443,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alijafari.red.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.ui.theme.squircleShape
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Splash Screen for "RED".
+ * Splash Screen for "ZIG".
  * Displays a fully code-drawn Compose Canvas paper-craft art style splash illustration
- * featuring layered cut-paper mountains, soft clouds, warm glowing sun, starry cosmos, and 'RED' typography.
+ * featuring layered cut-paper mountains, soft clouds, warm glowing sun, starry cosmos, and 'ZIG' typography.
  */
 @Composable
 fun PremiumSplashScreen(
@@ -9521,7 +9521,7 @@ fun PremiumSplashScreen(
                     }
             )
 
-            // Stylized 'RED' branding overlay
+            // Stylized 'ZIG' branding overlay
             Column(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -9849,10 +9849,10 @@ private fun DrawScope.drawStars(w: Float, h: Float) {
 }
 ```
 
-## 18. `app/src/main/java/com/alijafari/red/astronomy/ui/screens/HomeScreen.kt`
+## 18. `app/src/main/java/com/zig/astronomy/ui/screens/HomeScreen.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.screens
+package com.zig.astronomy.ui.screens
 
 import android.app.Activity
 import android.content.Context
@@ -9913,23 +9913,23 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.alijafari.red.astronomy.R
-import com.alijafari.red.astronomy.astro_engine.*
-import com.alijafari.red.astronomy.astro_engine.CoordinateEngineLegacy
-import com.alijafari.red.astronomy.data.catalog.AstronomyCatalog
-import com.alijafari.red.astronomy.domain.*
-import com.alijafari.red.astronomy.ui.MainUiState
-import com.alijafari.red.astronomy.ui.MainViewModel
-import com.alijafari.red.astronomy.ui.components.EclipseDetailModal
-import com.alijafari.red.astronomy.ui.components.EclipseRender
-import com.alijafari.red.astronomy.ui.components.EclipseWindow
-import com.alijafari.red.astronomy.ui.components.HeroSkyCanvas
-import com.alijafari.red.astronomy.ui.components.MoonPhaseRender
-import com.alijafari.red.astronomy.ui.components.SkyCanvasPresentation
-import com.alijafari.red.astronomy.ui.theme.*
-import com.alijafari.red.astronomy.ui.theme.RedShapes
-import com.alijafari.red.astronomy.ui.theme.squircleShape
-import com.alijafari.red.astronomy.util.toPersianDigits
+import com.zig.astronomy.R
+import com.zig.astronomy.astro_engine.*
+import com.zig.astronomy.astro_engine.CoordinateEngineLegacy
+import com.zig.astronomy.data.catalog.AstronomyCatalog
+import com.zig.astronomy.domain.*
+import com.zig.astronomy.ui.MainUiState
+import com.zig.astronomy.ui.MainViewModel
+import com.zig.astronomy.ui.components.EclipseDetailModal
+import com.zig.astronomy.ui.components.EclipseRender
+import com.zig.astronomy.ui.components.EclipseWindow
+import com.zig.astronomy.ui.components.HeroSkyCanvas
+import com.zig.astronomy.ui.components.MoonPhaseRender
+import com.zig.astronomy.ui.components.SkyCanvasPresentation
+import com.zig.astronomy.ui.theme.*
+import com.zig.astronomy.ui.theme.ZigShapes
+import com.zig.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.util.toPersianDigits
 import kotlin.math.roundToInt
 
 // ------------------------------------------------------------------------------------------------
@@ -10179,14 +10179,14 @@ fun HomeScreen(
         // The two hero cards are square: half the feed width each, minus the outer gutters and the gap
         // between them. When the clamp bites — a very narrow phone at the bottom, a tablet at the top —
         // the pair stays square and is centred on the same gutters instead of stretching.
-        val heroCardSize = ((maxWidth - RedSpacing.lg * 2 - RedSpacing.md) * 0.5f).coerceIn(132.dp, 210.dp)
+        val heroCardSize = ((maxWidth - ZigSpacing.lg * 2 - ZigSpacing.md) * 0.5f).coerceIn(132.dp, 210.dp)
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("home_screen_column"),
-            contentPadding = PaddingValues(bottom = RedSpacing.xs),
-            verticalArrangement = Arrangement.spacedBy(RedSpacing.lg)
+            contentPadding = PaddingValues(bottom = ZigSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(ZigSpacing.lg)
         ) {
             // 0. THE SKY — the full-bleed scene. It starts at the very top of the window, runs behind the
             //    status bar, carries the header and the readout, and the Moon card overlaps its bottom edge.
@@ -10221,10 +10221,10 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = RedSpacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(RedSpacing.sm)
+                        .padding(horizontal = ZigSpacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(ZigSpacing.sm)
                 ) {
-                    RedSectionHeader(
+                    ZigSectionHeader(
                         title = if (isFa) "امشب در آسمان" else "What's Up Tonight",
                         subtitle = if (isFa) "رویدادهای شاخص نجومی برای مختصات شما"
                         else "Key celestial events for your coordinates"
@@ -10232,32 +10232,32 @@ fun HomeScreen(
 
                     if (tonightEvents.isEmpty()) {
                         LiquidGlassSurface(
-                            shape = squircleShape(RedCornerRadius.lg),
-                            fallbackColor = RedTheme.colors.surfaceElevated,
-                            fallbackBorder = BorderStroke(0.75.dp, RedTheme.colors.border),
+                            shape = squircleShape(ZigCornerRadius.lg),
+                            fallbackColor = ZigTheme.colors.surfaceElevated,
+                            fallbackBorder = BorderStroke(0.75.dp, ZigTheme.colors.border),
                             modifier = Modifier.fillMaxWidth(),
                             style = LiquidGlassDefaults.Card,
-                            fallbackShadowElevation = RedElevation.none,
+                            fallbackShadowElevation = ZigElevation.none,
                         ) {
                             Text(
                                 text = if (isFa) "امشب رویداد شاخصی ثبت نشده است." else "No major celestial events tonight.",
-                                style = RedTypographyTokens.bodySecondary,
-                                color = RedTheme.colors.textSecondary,
-                                modifier = Modifier.padding(RedSpacing.lg)
+                                style = ZigTypographyTokens.bodySecondary,
+                                color = ZigTheme.colors.textSecondary,
+                                modifier = Modifier.padding(ZigSpacing.lg)
                             )
                         }
                     } else {
                         LiquidGlassSurface(
-                            shape = squircleShape(RedCornerRadius.xl),
-                            fallbackColor = RedTheme.colors.surfaceElevated,
-                            fallbackBorder = BorderStroke(0.75.dp, RedTheme.colors.border),
+                            shape = squircleShape(ZigCornerRadius.xl),
+                            fallbackColor = ZigTheme.colors.surfaceElevated,
+                            fallbackBorder = BorderStroke(0.75.dp, ZigTheme.colors.border),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("home_highlights_card"),
                             style = LiquidGlassDefaults.Card,
-                            fallbackShadowElevation = RedElevation.none,
+                            fallbackShadowElevation = ZigElevation.none,
                         ) {
-                            Column(modifier = Modifier.padding(vertical = RedSpacing.xs)) {
+                            Column(modifier = Modifier.padding(vertical = ZigSpacing.xs)) {
                                 tonightEvents.take(5).forEachIndexed { idx, event ->
                                     TonightEventRow(
                                         event = event,
@@ -10278,7 +10278,7 @@ fun HomeScreen(
                                         }
                                     )
                                     if (idx < minOf(4, tonightEvents.size - 1)) {
-                                        RedHairlineDivider(modifier = Modifier.padding(horizontal = RedSpacing.md))
+                                        ZigHairlineDivider(modifier = Modifier.padding(horizontal = ZigSpacing.md))
                                     }
                                 }
                             }
@@ -10397,38 +10397,38 @@ private fun SkySearchOverlay(
             contentAlignment = Alignment.TopCenter
         ) {
             LiquidGlassSurface(
-                shape = squircleShape(RedCornerRadius.window),
+                shape = squircleShape(ZigCornerRadius.window),
                 style = LiquidGlassDefaults.Window,
-                fallbackColor = RedTheme.colors.surfaceElevated,
+                fallbackColor = ZigTheme.colors.surfaceElevated,
                 modifier = Modifier
                     .statusBarsPadding()
-                    .padding(RedSpacing.md)
+                    .padding(ZigSpacing.md)
                     .fillMaxWidth()
                     .testTag("home_astronomy_search_card")
             ) {
-                Column(modifier = Modifier.padding(vertical = RedSpacing.xs)) {
+                Column(modifier = Modifier.padding(vertical = ZigSpacing.xs)) {
                     OutlinedTextField(
                         textStyle = TextStyle(fontFamily = LocalAppFontFamily.current),
                         value = searchQuery,
                         onValueChange = onQueryChange,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = RedSpacing.sm)
+                            .padding(horizontal = ZigSpacing.sm)
                             .focusRequester(focusRequester)
                             .testTag("home_astronomy_search_input"),
                         placeholder = {
                             Text(
                                 text = if (isFa) "نام سیاره، ستاره، سحابی..." else "Search planets, stars, nebulae...",
-                                style = RedTypographyTokens.bodySecondary,
-                                color = RedTheme.colors.textTertiary
+                                style = ZigTypographyTokens.bodySecondary,
+                                color = ZigTheme.colors.textTertiary
                             )
                         },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Outlined.Search,
                                 contentDescription = null,
-                                tint = RedTheme.colors.accentRed,
-                                modifier = Modifier.size(RedIconSize.sm)
+                                tint = ZigTheme.colors.accentZig,
+                                modifier = Modifier.size(ZigIconSize.sm)
                             )
                         },
                         trailingIcon = {
@@ -10438,8 +10438,8 @@ private fun SkySearchOverlay(
                                         Icon(
                                             imageVector = Icons.Default.Close,
                                             contentDescription = if (isFa) "پاک کردن" else "Clear",
-                                            tint = RedTheme.colors.textSecondary,
-                                            modifier = Modifier.size(RedIconSize.sm)
+                                            tint = ZigTheme.colors.textSecondary,
+                                            modifier = Modifier.size(ZigIconSize.sm)
                                         )
                                     }
                                 }
@@ -10447,19 +10447,19 @@ private fun SkySearchOverlay(
                                     Icon(
                                         imageVector = Icons.Outlined.KeyboardArrowDown,
                                         contentDescription = if (isFa) "بستن جستجو" else "Close search",
-                                        tint = RedTheme.colors.textSecondary,
-                                        modifier = Modifier.size(RedIconSize.md)
+                                        tint = ZigTheme.colors.textSecondary,
+                                        modifier = Modifier.size(ZigIconSize.md)
                                     )
                                 }
                             }
                         },
                         singleLine = true,
-                        shape = squircleShape(RedCornerRadius.lg),
+                        shape = squircleShape(ZigCornerRadius.lg),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = RedTheme.colors.accentRed,
-                            unfocusedBorderColor = RedTheme.colors.border,
-                            focusedContainerColor = RedTheme.colors.surfaceElevated,
-                            unfocusedContainerColor = RedTheme.colors.surfaceElevated
+                            focusedBorderColor = ZigTheme.colors.accentZig,
+                            unfocusedBorderColor = ZigTheme.colors.border,
+                            focusedContainerColor = ZigTheme.colors.surfaceElevated,
+                            unfocusedContainerColor = ZigTheme.colors.surfaceElevated
                         )
                     )
 
@@ -10467,17 +10467,17 @@ private fun SkySearchOverlay(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = RedSpacing.lg),
+                                .padding(vertical = ZigSpacing.lg),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = if (isFa) "هیچ جرم متناسبی پیدا نشد." else "No matching celestial object found.",
-                                style = RedTypographyTokens.bodySecondary,
-                                color = RedTheme.colors.textTertiary
+                                style = ZigTypographyTokens.bodySecondary,
+                                color = ZigTheme.colors.textTertiary
                             )
                         }
                     } else {
-                        Column(modifier = Modifier.padding(top = RedSpacing.xs)) {
+                        Column(modifier = Modifier.padding(top = ZigSpacing.xs)) {
                             displayedPredictiveItems.forEachIndexed { idx, (obj, horiz, obs) ->
                                 val riseSetStr = remember(obj, moonData, uiState.userLocation, catalogJd, isFa) {
                                     if (obj.id == "moon") {
@@ -10504,31 +10504,31 @@ private fun SkySearchOverlay(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { viewModel.openObjectDetail(obj) }
-                                        .padding(horizontal = RedSpacing.md, vertical = RedSpacing.sm)
+                                        .padding(horizontal = ZigSpacing.md, vertical = ZigSpacing.sm)
                                         .testTag("predictive_search_item_${obj.id}"),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(RedSpacing.md),
+                                        horizontalArrangement = Arrangement.spacedBy(ZigSpacing.md),
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         CelestialObjectIcon(
                                             type = obj.type,
-                                            tint = RedTheme.colors.accentRed,
+                                            tint = ZigTheme.colors.accentZig,
                                             modifier = Modifier.size(20.dp)
                                         )
                                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                             Text(
                                                 text = if (isFa) obj.nameFa else obj.nameEn,
-                                                style = RedTypographyTokens.bodyPrimary.copy(fontWeight = FontWeight.SemiBold),
-                                                color = RedTheme.colors.textPrimary
+                                                style = ZigTypographyTokens.bodyPrimary.copy(fontWeight = FontWeight.SemiBold),
+                                                color = ZigTheme.colors.textPrimary
                                             )
                                             Text(
                                                 text = riseSetStr,
-                                                style = RedTypographyTokens.caption.copy(fontSize = 11.sp),
-                                                color = RedTheme.colors.accentRed
+                                                style = ZigTypographyTokens.caption.copy(fontSize = 11.sp),
+                                                color = ZigTheme.colors.accentZig
                                             )
                                         }
                                     }
@@ -10541,23 +10541,23 @@ private fun SkySearchOverlay(
                                     }
 
                                     if (horiz.altitudeDeg > 0.0) {
-                                        RedStatusBadge(
+                                        ZigStatusBadge(
                                             text = statusBadge,
-                                            statusColor = RedTheme.colors.statusSuccess,
-                                            containerColor = RedTheme.colors.statusSuccessContainer
+                                            statusColor = ZigTheme.colors.statusSuccess,
+                                            containerColor = ZigTheme.colors.statusSuccessContainer
                                         )
                                     } else {
-                                        RedBadge(
+                                        ZigBadge(
                                             text = statusBadge,
-                                            backgroundColor = RedTheme.colors.surfaceGrouped,
-                                            textColor = RedTheme.colors.textTertiary,
-                                            borderColor = RedTheme.colors.border
+                                            backgroundColor = ZigTheme.colors.surfaceGrouped,
+                                            textColor = ZigTheme.colors.textTertiary,
+                                            borderColor = ZigTheme.colors.border
                                         )
                                     }
                                 }
 
                                 if (idx < displayedPredictiveItems.size - 1) {
-                                    RedHairlineDivider(modifier = Modifier.padding(horizontal = RedSpacing.md))
+                                    ZigHairlineDivider(modifier = Modifier.padding(horizontal = ZigSpacing.md))
                                 }
                             }
                         }
@@ -10572,7 +10572,7 @@ private fun SkySearchOverlay(
 private fun CelestialObjectIcon(
     type: ObjectType?,
     modifier: Modifier = Modifier,
-    tint: Color = RedTheme.colors.accentRed
+    tint: Color = ZigTheme.colors.accentZig
 ) {
     val icon = when (type) {
         ObjectType.PLANET, ObjectType.DWARF_PLANET -> Icons.Outlined.Public
@@ -10625,54 +10625,54 @@ private fun TonightEventRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = RedSpacing.md, vertical = RedSpacing.sm),
+            .padding(horizontal = ZigSpacing.md, vertical = ZigSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RedSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(ZigSpacing.md),
             modifier = Modifier.weight(1f)
         ) {
             Icon(
                 imageVector = eventIcon,
                 contentDescription = null,
-                tint = if (isTopRanked) RedTheme.colors.accentRed else RedTheme.colors.textSecondary,
+                tint = if (isTopRanked) ZigTheme.colors.accentZig else ZigTheme.colors.textSecondary,
                 modifier = Modifier.size(20.dp)
             )
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     text = if (isFa) event.titleFa else event.titleEn,
-                    style = RedTypographyTokens.bodyPrimary.copy(
+                    style = ZigTypographyTokens.bodyPrimary.copy(
                         fontWeight = if (isTopRanked) FontWeight.SemiBold else FontWeight.Medium
                     ),
-                    color = RedTheme.colors.textPrimary
+                    color = ZigTheme.colors.textPrimary
                 )
                 Text(
                     text = if (isFa) event.explanationFa else event.explanationEn,
-                    style = RedTypographyTokens.caption,
-                    color = RedTheme.colors.textSecondary,
+                    style = ZigTypographyTokens.caption,
+                    color = ZigTheme.colors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(RedSpacing.xs),
+                    horizontalArrangement = Arrangement.spacedBy(ZigSpacing.xs),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = if (isFa) event.timeOrDateStrFa else event.timeOrDateStrEn,
-                        style = RedTypographyTokens.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
-                        color = RedTheme.colors.accentRed
+                        style = ZigTypographyTokens.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                        color = ZigTheme.colors.accentZig
                     )
                     Text(
                         text = "•",
-                        style = RedTypographyTokens.caption,
-                        color = RedTheme.colors.textTertiary
+                        style = ZigTypographyTokens.caption,
+                        color = ZigTheme.colors.textTertiary
                     )
                     Text(
                         text = if (isFa) event.visibilityTextFa else event.visibilityTextEn,
-                        style = RedTypographyTokens.caption.copy(fontSize = 11.sp),
-                        color = RedTheme.colors.textSecondary
+                        style = ZigTypographyTokens.caption.copy(fontSize = 11.sp),
+                        color = ZigTheme.colors.textSecondary
                     )
                 }
             }
@@ -10680,32 +10680,32 @@ private fun TonightEventRow(
 
         when (event.visibilityStatus) {
             WhatsUpTonightEngine.EventVisibilityStatus.OPTIMAL -> {
-                RedStatusBadge(
+                ZigStatusBadge(
                     text = if (isFa) "عالی" else "Optimal",
-                    statusColor = RedTheme.colors.statusSuccess,
-                    containerColor = RedTheme.colors.statusSuccessContainer
+                    statusColor = ZigTheme.colors.statusSuccess,
+                    containerColor = ZigTheme.colors.statusSuccessContainer
                 )
             }
             WhatsUpTonightEngine.EventVisibilityStatus.GOOD -> {
-                RedStatusBadge(
+                ZigStatusBadge(
                     text = if (isFa) "خوب" else "Good",
-                    statusColor = RedTheme.colors.accentRed,
-                    containerColor = RedTheme.colors.accentRed.copy(alpha = 0.12f)
+                    statusColor = ZigTheme.colors.accentZig,
+                    containerColor = ZigTheme.colors.accentZig.copy(alpha = 0.12f)
                 )
             }
             WhatsUpTonightEngine.EventVisibilityStatus.MARGINAL -> {
-                RedStatusBadge(
+                ZigStatusBadge(
                     text = if (isFa) "متوسط" else "Marginal",
-                    statusColor = RedTheme.colors.statusWarning,
-                    containerColor = RedTheme.colors.statusWarningContainer
+                    statusColor = ZigTheme.colors.statusWarning,
+                    containerColor = ZigTheme.colors.statusWarningContainer
                 )
             }
             WhatsUpTonightEngine.EventVisibilityStatus.NOT_VISIBLE -> {
-                RedBadge(
+                ZigBadge(
                     text = if (isFa) "غیرقابل رصد" else "Not Visible",
-                    backgroundColor = RedTheme.colors.surfaceGrouped,
-                    textColor = RedTheme.colors.textTertiary,
-                    borderColor = RedTheme.colors.border
+                    backgroundColor = ZigTheme.colors.surfaceGrouped,
+                    textColor = ZigTheme.colors.textTertiary,
+                    borderColor = ZigTheme.colors.border
                 )
             }
         }
@@ -10748,7 +10748,7 @@ private fun HomeSkyHero(
 ) {
     // The gap between the two cards. The pair is inset by the same gutter as the rest of the feed, so the
     // two tiles read as members of the same column of cards below them.
-    val cardGap = RedSpacing.md
+    val cardGap = ZigSpacing.md
 
     val locationName = if (isFa) uiState.userLocation.cityNameFa else uiState.userLocation.cityNameEn
     val coordsText = remember(uiState.userLocation, isFa) {
@@ -10769,7 +10769,7 @@ private fun HomeSkyHero(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(sceneHeight + cardSize + RedSpacing.md)
+            .height(sceneHeight + cardSize + ZigSpacing.md)
             .testTag("home_sky_scene")
     ) {
         HeroSkyCanvas(
@@ -10782,7 +10782,7 @@ private fun HomeSkyHero(
             // The ground's dissolved tail reaches exactly to this hero's bottom edge —
             // the full height of the card row below the canvas — so it passes
             // underneath the Moon and eclipse cards and into the backdrop behind them.
-            bottomTailHeight = cardSize + RedSpacing.md
+            bottomTailHeight = cardSize + ZigSpacing.md
         )
 
         // The top scrim. Clouds drift under this band, so the status bar and the header keep their contrast
@@ -10806,8 +10806,8 @@ private fun HomeSkyHero(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = RedSpacing.lg, vertical = RedSpacing.xs),
-            verticalArrangement = Arrangement.spacedBy(RedSpacing.sm)
+                .padding(horizontal = ZigSpacing.lg, vertical = ZigSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(ZigSpacing.sm)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 IconButton(
@@ -10822,7 +10822,7 @@ private fun HomeSkyHero(
                         imageVector = Icons.Outlined.BookmarkBorder,
                         contentDescription = stringResource(R.string.favorites_and_history),
                         tint = Color.White,
-                        modifier = Modifier.size(RedIconSize.sm)
+                        modifier = Modifier.size(ZigIconSize.sm)
                     )
                 }
 
@@ -10838,7 +10838,7 @@ private fun HomeSkyHero(
                     ),
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .testTag("home_red_title")
+                        .testTag("home_zig_title")
                 )
 
                 Row(
@@ -10856,7 +10856,7 @@ private fun HomeSkyHero(
                             imageVector = Icons.Outlined.Search,
                             contentDescription = if (isFa) "جستجوی اجرام آسمان" else "Search the sky",
                             tint = Color.White,
-                            modifier = Modifier.size(RedIconSize.sm)
+                            modifier = Modifier.size(ZigIconSize.sm)
                         )
                     }
 
@@ -10871,7 +10871,7 @@ private fun HomeSkyHero(
                             imageVector = Icons.Outlined.Settings,
                             contentDescription = stringResource(R.string.settings),
                             tint = Color.White,
-                            modifier = Modifier.size(RedIconSize.sm)
+                            modifier = Modifier.size(ZigIconSize.sm)
                         )
                     }
                 }
@@ -10881,13 +10881,13 @@ private fun HomeSkyHero(
             // temperature — the readout itself is drawn by the canvas, just above the horizon.
             Surface(
                 onClick = { viewModel.setShowLocationSelector(true) },
-                shape = RedShapes.capsule,
+                shape = ZigShapes.capsule,
                 color = scrim.copy(alpha = 0.26f),
                 border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.30f)),
                 modifier = Modifier.testTag("home_location_selector_button")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = RedSpacing.md, vertical = 5.dp),
+                    modifier = Modifier.padding(horizontal = ZigSpacing.md, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -10899,7 +10899,7 @@ private fun HomeSkyHero(
                     )
                     Text(
                         text = locationName,
-                        style = RedTypographyTokens.bodySecondary.copy(
+                        style = ZigTypographyTokens.bodySecondary.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 12.sp
                         ),
@@ -10907,12 +10907,12 @@ private fun HomeSkyHero(
                     )
                     Text(
                         text = "•",
-                        style = RedTypographyTokens.caption,
+                        style = ZigTypographyTokens.caption,
                         color = Color.White.copy(alpha = 0.55f)
                     )
                     Text(
                         text = coordsText,
-                        style = RedTypographyTokens.caption.copy(fontSize = 11.sp),
+                        style = ZigTypographyTokens.caption.copy(fontSize = 11.sp),
                         color = Color.White.copy(alpha = 0.72f)
                     )
                     Icon(
@@ -10929,7 +10929,7 @@ private fun HomeSkyHero(
         Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = RedSpacing.lg, bottom = cardSize + RedSpacing.md * 2)
+                .padding(end = ZigSpacing.lg, bottom = cardSize + ZigSpacing.md * 2)
                 .size(38.dp)
                 .liquidGlass(
                     shape = CircleShape,
@@ -10955,7 +10955,7 @@ private fun HomeSkyHero(
         Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = RedSpacing.md)
+                .padding(bottom = ZigSpacing.md)
                 .width(cardSize * 2 + cardGap)
                 .height(cardSize),
             horizontalArrangement = Arrangement.spacedBy(cardGap)
@@ -11007,15 +11007,15 @@ private fun MoonPhaseCard(
 ) {
     LiquidGlassSurface(
         modifier = modifier.testTag("home_moon_card"),
-        shape = squircleShape(RedCornerRadius.window),
+        shape = squircleShape(ZigCornerRadius.window),
         style = LiquidGlassDefaults.Card,
-        fallbackColor = RedTheme.colors.surfaceElevated,
+        fallbackColor = ZigTheme.colors.surfaceElevated,
         onClick = { viewModel.setShowMoonWindow(true) }
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(RedSpacing.sm)
+                .padding(ZigSpacing.sm)
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures { change, dragAmount ->
                         change.consume()
@@ -11061,9 +11061,9 @@ private fun EclipseHeroCard(
 
     LiquidGlassSurface(
         modifier = modifier.testTag("home_eclipse_card"),
-        shape = squircleShape(RedCornerRadius.window),
+        shape = squircleShape(ZigCornerRadius.window),
         style = LiquidGlassDefaults.Card,
-        fallbackColor = RedTheme.colors.surfaceElevated,
+        fallbackColor = ZigTheme.colors.surfaceElevated,
         onClick = if (eclipse != null) onClick else null
     ) {
         EclipseRender(
@@ -11071,7 +11071,7 @@ private fun EclipseHeroCard(
             contentDescription = description,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(RedSpacing.sm)
+                .padding(ZigSpacing.sm)
                 .testTag("home_eclipse_card_render")
         )
     }
@@ -11161,7 +11161,7 @@ private fun FullscreenSkyViewer(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    .padding(RedSpacing.md)
+                    .padding(ZigSpacing.md)
                     .size(38.dp)
                     .liquidGlass(
                         shape = CircleShape,
@@ -13061,10 +13061,10 @@ if __name__ == "__main__":
 
 # 6 — Landscape tests
 
-## 21. `app/src/test/java/com/alijafari/red/astronomy/ui/rendering/LandscapeProfileTest.kt`
+## 21. `app/src/test/java/com/zig/astronomy/ui/rendering/LandscapeProfileTest.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13483,14 +13483,14 @@ class LandscapeProfileTest {
 }
 ```
 
-## 22. `app/src/test/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisFramingTest.kt`
+## 22. `app/src/test/java/com/zig/astronomy/ui/persepolis/PersepolisFramingTest.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.persepolis
+package com.zig.astronomy.ui.persepolis
 
-import com.alijafari.red.astronomy.domain.SkyCanvasTheme
-import com.alijafari.red.astronomy.ui.rendering.PersepolisFraming
-import com.alijafari.red.astronomy.ui.rendering.SkySceneLayout
+import com.zig.astronomy.domain.SkyCanvasTheme
+import com.zig.astronomy.ui.rendering.PersepolisFraming
+import com.zig.astronomy.ui.rendering.SkySceneLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13797,10 +13797,10 @@ class PersepolisFramingTest {
 }
 ```
 
-## 23. `app/src/test/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisHostingGuardTest.kt`
+## 23. `app/src/test/java/com/zig/astronomy/ui/persepolis/PersepolisHostingGuardTest.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.persepolis
+package com.zig.astronomy.ui.persepolis
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13823,7 +13823,7 @@ class PersepolisHostingGuardTest {
 
     @Test
     fun reliefIsHostedByATextureViewWithItsOwnEglThread() {
-        val host = readMain("java/com/alijafari/red/astronomy/ui/persepolis/PersepolisTextureView.kt")
+        val host = readMain("java/com/zig/astronomy/ui/persepolis/PersepolisTextureView.kt")
         assertTrue("the relief host must be a TextureView", host.contains(": TextureView("))
         assertTrue("the host must own an EGL thread driving the scene", host.contains("EGL14"))
         assertTrue("the host must present frames itself", host.contains("eglSwapBuffers"))
@@ -13832,7 +13832,7 @@ class PersepolisHostingGuardTest {
 
     @Test
     fun noWindowTopSurfaceRemainsInThePersepolisPackage() {
-        val pkg = File(mainDir(), "java/com/alijafari/red/astronomy/ui/persepolis")
+        val pkg = File(mainDir(), "java/com/zig/astronomy/ui/persepolis")
         assertTrue("persepolis package missing", pkg.isDirectory)
         val files = pkg.listFiles { f -> f.isFile && f.extension == "kt" }.orEmpty()
         assertTrue("persepolis package has no Kotlin sources", files.isNotEmpty())
@@ -13859,9 +13859,9 @@ class PersepolisHostingGuardTest {
         var dir: File? = File("").absoluteFile
         while (dir != null) {
             val candidate = File(dir, "app/src/main")
-            if (File(candidate, "java/com/alijafari/red/astronomy").isDirectory) return candidate
+            if (File(candidate, "java/com/zig/astronomy").isDirectory) return candidate
             val direct = File(dir, "src/main")
-            if (File(direct, "java/com/alijafari/red/astronomy").isDirectory) return direct
+            if (File(direct, "java/com/zig/astronomy").isDirectory) return direct
             dir = dir.parentFile
         }
         throw AssertionError("could not locate the app main source set")
@@ -13869,10 +13869,10 @@ class PersepolisHostingGuardTest {
 }
 ```
 
-## 24. `app/src/test/java/com/alijafari/red/astronomy/ui/rendering/CloudVeilRendererTest.kt`
+## 24. `app/src/test/java/com/zig/astronomy/ui/rendering/CloudVeilRendererTest.kt`
 
 ```kotlin
-package com.alijafari.red.astronomy.ui.rendering
+package com.zig.astronomy.ui.rendering
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

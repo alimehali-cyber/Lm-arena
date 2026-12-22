@@ -3,25 +3,25 @@
 # Compose, Activity and Lifecycle libraries ship their own profiles, merged in by the build.
 #
 # Activity, ViewModel, start-up trace and the launch splash.
-HSPLcom/alijafari/red/astronomy/MainActivity**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/MainViewModel**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/MainUiState**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/StartupTrace**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/components/PremiumSplashScreen**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/components/PremiumSplashState**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/splash/**->**(**)**
+HSPLcom/zig/astronomy/MainActivity**->**(**)**
+HSPLcom/zig/astronomy/ui/MainViewModel**->**(**)**
+HSPLcom/zig/astronomy/ui/MainUiState**->**(**)**
+HSPLcom/zig/astronomy/ui/StartupTrace**->**(**)**
+HSPLcom/zig/astronomy/ui/components/PremiumSplashScreen**->**(**)**
+HSPLcom/zig/astronomy/ui/components/PremiumSplashState**->**(**)**
+HSPLcom/zig/astronomy/ui/splash/**->**(**)**
 # Home's start-up astronomy (warm-up, memo, engines, catalogs) and the time/coordinate maths.
-HSPLcom/alijafari/red/astronomy/ui/home/**->**(**)**
-HSPLcom/alijafari/red/astronomy/astro_engine/**->**(**)**
-HSPLcom/alijafari/red/astronomy/data/catalog/**->**(**)**
-HSPLcom/alijafari/red/astronomy/domain/**->**(**)**
+HSPLcom/zig/astronomy/ui/home/**->**(**)**
+HSPLcom/zig/astronomy/astro_engine/**->**(**)**
+HSPLcom/zig/astronomy/data/catalog/**->**(**)**
+HSPLcom/zig/astronomy/domain/**->**(**)**
 # Home's first frame: the three Home variants, the hero sky, backdrop and theme.
-HSPLcom/alijafari/red/astronomy/ui/screens/HomeScreen**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/spatial/SpatialHomeScreen**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/rendering/**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/backdrop/**->**(**)**
-HSPLcom/alijafari/red/astronomy/ui/theme/**->**(**)**
+HSPLcom/zig/astronomy/ui/screens/HomeScreen**->**(**)**
+HSPLcom/zig/astronomy/ui/spatial/SpatialHomeScreen**->**(**)**
+HSPLcom/zig/astronomy/ui/rendering/**->**(**)**
+HSPLcom/zig/astronomy/ui/backdrop/**->**(**)**
+HSPLcom/zig/astronomy/ui/theme/**->**(**)**
 # Database and TLE store opened during the warm-up.
-HSPLcom/alijafari/red/astronomy/data/database/**->**(**)**
-HSPLcom/alijafari/red/astronomy/data/repository/**->**(**)**
-HSPLcom/alijafari/red/astronomy/data/AppRepository**->**(**)**
+HSPLcom/zig/astronomy/data/database/**->**(**)**
+HSPLcom/zig/astronomy/data/repository/**->**(**)**
+HSPLcom/zig/astronomy/data/AppRepository**->**(**)**

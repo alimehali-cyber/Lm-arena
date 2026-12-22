@@ -6,10 +6,10 @@ name: Splash preview render
 on:
   push:
     paths:
-      - "app/src/main/java/com/alijafari/red/astronomy/ui/components/PremiumSplashScreen.kt"
-      - "app/src/main/java/com/alijafari/red/astronomy/ui/splash/**"
+      - "app/src/main/java/com/zig/astronomy/ui/components/PremiumSplashScreen.kt"
+      - "app/src/main/java/com/zig/astronomy/ui/splash/**"
       - "app/src/main/res/drawable-nodpi/splash_*"
-      - "app/src/test/java/com/alijafari/red/astronomy/SplashFramesRenderTest.kt"
+      - "app/src/test/java/com/zig/astronomy/SplashFramesRenderTest.kt"
       - ".github/workflows/splash-frames.yml"
   workflow_dispatch:
 

@@ -4,7 +4,7 @@
 # Output goes to ar-smoke-out/ and is summarised by .github/scripts/ar-smoke-report.py.
 set -u
 
-PKG=com.alijafari.red.astronomy
+PKG=com.zig.astronomy
 TPKG=${PKG}.test
 RUNNER=androidx.test.runner.AndroidJUnitRunner
 CLASS=${PKG}.ArScreenLaunchSmokeTest

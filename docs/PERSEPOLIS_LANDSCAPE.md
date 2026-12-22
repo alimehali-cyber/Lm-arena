@@ -31,7 +31,7 @@ registers, ashlar tower courses and two procedural limestone shaders. Regenerate
 The replacement arrived as one self-contained Kotlin file (`PersepolisMilAzhdaha.kt`: OpenGL ES,
 no assets, geometry generated procedurally into static VBOs — 148,985 triangles / 165,492 vertices —
 with one fixed camera and all "3D behaviour" in the lighting). It now lives at
-`app/src/main/java/com/alijafari/red/astronomy/ui/persepolis/PersepolisMilAzhdaha.kt`,
+`app/src/main/java/com/zig/astronomy/ui/persepolis/PersepolisMilAzhdaha.kt`,
 **integrated exactly where the Home scene permits** — same builders, same element tables, same
 fixed camera and same Sun/Moon light derivation — with nine changes, each recorded in the file's
 header note. Six are host/lifecycle adaptations (including #9, the TextureView host); the last two are the explicitly

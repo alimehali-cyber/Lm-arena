@@ -20,20 +20,20 @@ None of those survive. Both screens are now drawn by **one** chrome layer, `ui/t
 
 ## The rule
 
-> Every colour, corner, hairline and type step in an immersive screen is **derived from `RedTheme` at
+> Every colour, corner, hairline and type step in an immersive screen is **derived from `ZigTheme` at
 > composition time**. The scene behind the controls may have its own material; the controls may not.
 
 `chromeTokens()` reads the theme in force at the exact point it is called:
 
 ```
 chromeTokens()
- ├─ accent, accentSoft, gold        ← RedTheme.colors.accentRed / accentRedSubtle / accentGold
- ├─ onAccent                       ← readableInkOn(accentRed)      (measured, never guessed)
+ ├─ accent, accentSoft, gold        ← ZigTheme.colors.accentZig / accentZigSubtle / accentGold
+ ├─ onAccent                       ← readableInkOn(accentZig)      (measured, never guessed)
  ├─ fill, fillStrong, fillQuiet    ← surfaceElevated / surfaceGrouped at panel alpha
  ├─ stroke, strokeStrong           ← border / separatorOpaque
  ├─ textPrimary/Secondary/Tertiary ← the theme's own ink steps
  ├─ success/warning/danger         ← statusSuccess / statusWarning / statusError
- ├─ panel/row/pill geometry        ← RedCornerRadius.window + RedCornerRadius via squircleShape
+ ├─ panel/row/pill geometry        ← ZigCornerRadius.window + ZigCornerRadius via squircleShape
  └─ glow                          ← transparent in DEFAULT, an accent wash in SPATIAL / AETHER
 ```
 
@@ -43,7 +43,7 @@ adapted it, the immersive chrome follows all three interface styles and all thre
 
 | selected style | accent the chrome wears | panel geometry |
 | --- | --- | --- |
-| `DEFAULT` | the vermilion `accentRed` of the theme | 40 dp window squircle |
+| `DEFAULT` | the vermilion `accentZig` of the theme | 40 dp window squircle |
 | `SPATIAL` | Spatial's neon rose / sky blue, warm paper | 40 dp window, accent glow on |
 | `AETHER` | Aether's adapted theme accent | 36 dp window, accent glow on |
 
@@ -58,8 +58,8 @@ about the *style* rather than the palette, and it uses it for geometry and glow 
 
 ## The components
 
-Seven components, all in `ui/theme/ImmersiveChrome.kt`, all drawn with `RedSurface` + `squircleShape` +
-`RedTypographyTokens` and all sharing one press spring (0.96, damping 0.72, stiffness 460) and one
+Seven components, all in `ui/theme/ImmersiveChrome.kt`, all drawn with `ZigSurface` + `squircleShape` +
+`ZigTypographyTokens` and all sharing one press spring (0.96, damping 0.72, stiffness 460) and one
 180 ms colour cross-fade:
 
 | component | what it replaced | where it is used |
@@ -104,16 +104,16 @@ the app already says "a setting has moved away from its default".
 ## File map
 
 ```
-app/src/main/java/com/alijafari/red/astronomy/ui/theme/ImmersiveChrome.kt   ← tokens + components
-app/src/main/java/com/alijafari/red/astronomy/ui/screens/CompassARScreen.kt ← AR chrome, rewritten
+app/src/main/java/com/zig/astronomy/ui/theme/ImmersiveChrome.kt   ← tokens + components
+app/src/main/java/com/zig/astronomy/ui/screens/CompassARScreen.kt ← AR chrome, rewritten
 app/src/main/java/com/zig/gravity/ui/theme/GravityTheme.kt                  ← withAppChrome(surface, theme)
 app/src/main/java/com/zig/gravity/ui/GravitySandboxRoot.kt                  ← sandbox chrome
 app/src/main/java/com/zig/gravity/ui/HudBar.kt                              ← HUD platter, speed ladder
 app/src/main/java/com/zig/gravity/ui/SandboxSlider.kt                       ← caption label, haloed thumb
 app/src/main/java/com/zig/gravity/ui/{AddBody,Inspector,Preset,TableSurface}Sheet.kt, TeachingCard.kt
                                                                             ← sheet fills / ink from chrome
-app/src/main/java/com/alijafari/red/astronomy/MainActivity.kt               ← provides LocalAppUiStyle
-app/src/test/java/com/alijafari/red/astronomy/ImmersiveChromeTest.kt        ← the guards below
+app/src/main/java/com/zig/astronomy/MainActivity.kt               ← provides LocalAppUiStyle
+app/src/test/java/com/zig/astronomy/ImmersiveChromeTest.kt        ← the guards below
 ```
 
 ## The guards
@@ -122,7 +122,7 @@ app/src/test/java/com/alijafari/red/astronomy/ImmersiveChromeTest.kt        ← 
 
 1. the chrome declares **no** literal colour, reads the theme's accent / inks / fills / border / status
    tokens, and measures the on-accent ink;
-2. panels take `RedCornerRadius.window` (Aether uses a 36 dp radius), pills are capsules;
+2. panels take `ZigCornerRadius.window` (Aether uses a 36 dp radius), pills are capsules;
 3. `MainActivity` publishes the selected `AppUiStyle`;
 4. the AR screen calls the shared components and **no longer** calls `MaterialTheme.typography`,
    `FilterChip`, `TextButton`, `ButtonDefaults`, `AccentPrimary`, `StatusGood`, `Color(0xDD…)`,

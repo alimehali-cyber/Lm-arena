@@ -13,11 +13,11 @@ base {
 }
 
 android {
-  namespace = "com.alijafari.red.astronomy"
+  namespace = "com.zig.astronomy"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.alijafari.red.astronomy"
+    applicationId = "com.zig.astronomy"
     minSdk = 24
     targetSdk = 36
     versionCode = 4

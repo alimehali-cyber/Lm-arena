@@ -27,7 +27,7 @@ import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.GpsNotFixed
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.alijafari.red.astronomy.ui.components.HideStatusBar
+import com.zig.astronomy.ui.components.HideStatusBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -46,7 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alijafari.red.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.ui.theme.squircleShape
 import com.zig.gravity.physics.BodyType
 import com.zig.gravity.physics.EngineConstants
 import com.zig.gravity.sim.BodyCatalog

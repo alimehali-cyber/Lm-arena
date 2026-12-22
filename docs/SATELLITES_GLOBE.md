@@ -30,7 +30,7 @@ So an empty globe says which of three things it is: the catalogue is downloading
 
 ## Preview matrix
 
-Open [`SatellitePreviews.kt`](../app/src/debug/java/com/alijafari/red/astronomy/ui/satellites/SatellitePreviews.kt) with the **debug** build variant in Android Studio and choose **Split** or **Design**. It provides a 72-preview matrix (3 skins × 3 palettes × 2 languages × 4 states), plus two narrow Persian 130% cases. The Default entry points are below; Spatial and Aether use the same names prefixed by their skin:
+Open [`SatellitePreviews.kt`](../app/src/debug/java/com/zig/astronomy/ui/satellites/SatellitePreviews.kt) with the **debug** build variant in Android Studio and choose **Split** or **Design**. It provides a 72-preview matrix (3 skins × 3 palettes × 2 languages × 4 states), plus two narrow Persian 130% cases. The Default entry points are below; Spatial and Aether use the same names prefixed by their skin:
 
 | Palette | Globe at rest | Time tray | Passes (half) | Detail |
 |---|---|---|---|---|

@@ -1,0 +1,251 @@
+package com.zig.astronomy.ar.android
+
+/**
+ * GLSL ES 3.00 sources of the AR "camera off" sky. Every formula mirrors the CPU reference in
+ * `ar.core` (SkyAtmosphere sky-view LUT lookup, SkyRenderModel night background, Milky Way mapping and
+ * tone mapping, ArRefraction.refractionFromApparentDeg), so the GL sky and the Canvas glyphs are exposed
+ * by the same "eye". See ArSkyShaderParityTest for the source-level parity checks.
+ *
+ * On top of that shared photometry the shader carries the features that make a moonless, light-
+ * pollution-free sky read as a real night photograph: the green OI airglow band undulating along the
+ * horizon, the zodiacal-light cone (with the opposition Gegenschein) along the ecliptic, and a dark,
+ * undulating terrain silhouette with perspective-scaled ground texture below the horizon.
+ */
+object ArSkyShaders {
+
+    const val VERTEX = """#version 300 es
+precision highp float;
+out vec2 vNdc;
+void main() {
+    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+    vNdc = p * 2.0 - 1.0;
+    gl_Position = vec4(vNdc, 0.0, 1.0);
+}
+"""
+
+    const val FRAGMENT = """#version 300 es
+precision highp float;
+precision highp sampler2D;
+
+in vec2 vNdc;
+out vec4 fragColor;
+
+uniform mat3 uCamToEnu;       // columns: camera right, camera down, boresight (ENU)
+uniform vec2 uHalfTan;        // (W/2)/f, (H/2)/f
+uniform sampler2D uSunLut;    // sky-view LUT lit by the Sun, linear sRGB cd/m2
+uniform sampler2D uMoonLut;   // sky-view LUT for a unit-strength source at the Moon's elevation
+uniform float uMoonScale;     // lunar/solar illuminance ratio
+uniform float uLutScale;      // LUT texels are stored divided by this (half-float range)
+uniform float uSunAz;         // radians, from north through east
+uniform float uMoonAz;
+uniform vec3 uSunEnu;         // Sun direction in ENU (zodiacal-light geometry)
+uniform sampler2D uMilkyWay;  // NASA SVS Deep Star Maps 2020 Milky Way (sRGB, equirectangular, ICRS)
+uniform float uMwReady;
+uniform float uMwLod;
+uniform mat3 uEnuToGcrs;
+uniform float uMwPeak;        // cd/m2 for a linear texel of 1.0
+uniform float uMwGamma;
+uniform vec3 uTau;            // zenith optical depth per channel (Milky Way extinction)
+uniform float uNightNatural;  // natural airglow at the zenith, cd/m2
+uniform float uNightArtificial; // light pollution at the zenith, cd/m2
+uniform float uZenithTv;      // zenith transmittance (photopic) for the airglow term
+uniform float uExposure;
+uniform float uScotopic;
+uniform float uRefrScale;     // (P/1010) * (283/T)
+uniform float uGroundGain;
+uniform float uDitherSeed;
+
+const float PI = 3.14159265358979;
+
+float elevToV(float e) {
+    float l = clamp(e, -0.5 * PI, 0.5 * PI);
+    return 0.5 + 0.5 * sign(l) * sqrt(abs(l) / (0.5 * PI));
+}
+
+vec3 lutSample(sampler2D t, float elev, float dAz) {
+    float a = abs(atan(sin(dAz), cos(dAz)));
+    return texture(t, vec2(a / PI, elevToV(elev))).rgb * uLutScale;
+}
+
+float airmass(float altDeg) {
+    float h = max(altDeg, -0.9);
+    return 1.0 / (sin(radians(h)) + 0.50572 * pow(h + 6.07995, -1.6364));
+}
+
+float nightBackground(float altDeg) {
+    // Krisciunas & Schaefer (1991) eq. 2, identical to SkyRenderModel.nightBackgroundLuminance.
+    float alt = max(altDeg, 0.5);
+    float sz = sin(radians(90.0 - alt));
+    float x = 1.0 / sqrt(max(1e-3, 1.0 - 0.96 * sz * sz));
+    float airglow = uNightNatural * x * pow(clamp(uZenithTv, 0.05, 1.0), x - 1.0);
+    float dome = uNightArtificial * (1.0 + 4.0 * exp(-alt / 9.0));
+    return airglow + dome;
+}
+
+// ---- Landscape detail (value noise; mirrored by ArSkyLighting for the CPU fallback) ----
+
+float hash21(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+        v += a * vnoise(p);
+        p = p * 2.03 + vec2(19.7, 7.3);
+        a *= 0.5;
+    }
+    return v;
+}
+
+// Terrain silhouette height above the true horizon (radians): broad ranges, spurs and treeline
+// jitter along the horizon circle; zero (true horizon) where the land is flat.
+float terrainHeight(float az) {
+    vec2 c = vec2(cos(az), sin(az));
+    float hills = fbm(c * 2.2) - 0.5;
+    float ridges = fbm(c * 7.0 + vec2(11.0, 3.0)) - 0.5;
+    float trees = fbm(c * 24.0 + vec2(31.0, 17.0)) - 0.5;
+    return radians(max(2.2 * hills + 0.8 * ridges + 0.22 * trees, 0.0));
+}
+
+// J2000 equatorial -> ecliptic (rotate about the x axis by -obliquity).
+vec3 toEcliptic(vec3 v) {
+    return vec3(v.x, v.y * 0.917482 + v.z * 0.397749, -v.y * 0.397749 + v.z * 0.917482);
+}
+
+float acesCurve(float x) {
+    float v = max(x, 0.0);
+    return clamp((v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14), 0.0, 1.0);
+}
+
+void main() {
+    vec3 dc = normalize(vec3(vNdc.x * uHalfTan.x, -vNdc.y * uHalfTan.y, 1.0));
+    vec3 d = normalize(uCamToEnu * dc);
+    float elev = asin(clamp(d.z, -1.0, 1.0));
+    float az = atan(d.x, d.y);
+    float altDeg = degrees(elev);
+    // Only the horizon strip above the true land can be occluded by terrain; everything else
+    // (the open sky and the ground itself) skips the noise.
+    float terr = (elev >= 0.0 && elev < radians(1.6)) ? terrainHeight(az) : 0.0;
+    vec3 col;
+    if (elev >= terr) {
+        col = lutSample(uSunLut, elev, az - uSunAz) + lutSample(uMoonLut, elev, az - uMoonAz) * uMoonScale;
+        col += nightBackground(altDeg) * vec3(1.0, 1.0, 1.08);
+        // Airglow band: the OI 557.7 nm layer seen edge-on near the horizon, with the slow
+        // azimuthal undulation of gravity waves in the mesosphere, dimmed by extinction.
+        // Both it and the zodiacal cone are night-only terms (invisible once the Sun is up),
+        // which also keeps the daytime placeholder cheap.
+        float night = uSunEnu.z < 0.342 ? 1.0 : 0.0; // Sun below ~20°
+        float band = exp(-max(altDeg, 0.0) / 8.0);
+        if (band > 0.02 && night > 0.5) {
+            float wave = 0.78 + 0.44 * vnoise(vec2(cos(az), sin(az)) * 3.5 + 47.0);
+            float ag = uNightNatural * 0.85 * band * wave * exp(-0.055 * (airmass(altDeg) - 1.0));
+            col += vec3(0.40, 1.0, 0.58) * ag;
+        }
+        // Apparent -> true altitude (Bennett 1982, scaled by pressure and temperature).
+        float r = 0.0;
+        if (altDeg > -1.0 && altDeg < 90.0) {
+            r = max(0.0, (1.0 / tan(radians(altDeg + 7.31 / (altDeg + 4.4)))) * uRefrScale / 60.0);
+        }
+        float trueAlt = radians(altDeg - r);
+        float hl = length(d.xy);
+        vec2 hd = hl > 1e-6 ? d.xy / hl : vec2(0.0, 1.0);
+        vec3 dt = vec3(hd * cos(trueAlt), sin(trueAlt));
+        vec3 g = uEnuToGcrs * dt;
+        if (uMwReady > 0.5) {
+            float ra = atan(g.y, g.x);
+            float dec = asin(clamp(g.z, -1.0, 1.0));
+            vec2 uv = vec2(fract(0.5 - ra / (2.0 * PI)), 0.5 - dec / PI);
+            vec3 mw = textureLod(uMilkyWay, uv, uMwLod).rgb;
+            // Exact sRGB decoding (IEC 61966-2-1), as SkyRenderModel.srgbToLinear.
+            mw = clamp(mw, 0.0, 1.0);
+            mw = mix(mw / 12.92, pow((mw + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), mw));
+            vec3 mwL = uMwPeak * pow(mw, vec3(uMwGamma));
+            col += mwL * exp(-uTau * airmass(altDeg));
+        }
+        // Zodiacal light: sunlight scattered by interplanetary dust along the ecliptic — the
+        // cone that hugs the Sun's longitude, plus the opposition Gegenschein — extincted like
+        // the Milky Way. This is the signature of a truly dark, moonless sky.
+        if (night > 0.5) {
+            vec3 ev = toEcliptic(g);
+            vec3 es = toEcliptic(uEnuToGcrs * uSunEnu);
+            float beta = asin(clamp(ev.z, -1.0, 1.0));
+            float dLon = atan(ev.y, ev.x) - atan(es.y, es.x);
+            dLon = abs(atan(sin(dLon), cos(dLon)));
+            float cone = exp(-dLon / 1.35) + 0.5 * exp(-pow((PI - dLon) / 0.4, 2.0));
+            float zl = 5.5e-5 * cone * exp(-pow(abs(beta) / radians(6.0), 1.7));
+            col += vec3(1.0, 0.97, 0.92) * (zl * exp(-uTau * airmass(altDeg)));
+        }
+    } else {
+        // Landscape: the sky colour just above the horizon in this azimuth, dimmed by the ground
+        // and darkening further below the horizon, with an undulating terrain silhouette against
+        // the sky and perspective-scaled texture for the ground itself.
+        float h0 = radians(0.5);
+        vec3 skyH = lutSample(uSunLut, h0, az - uSunAz) + lutSample(uMoonLut, h0, az - uMoonAz) * uMoonScale;
+        float depth = clamp(-elev / radians(25.0), 0.0, 1.0);
+        float gain = uGroundGain * (1.0 - 0.75 * depth);
+        vec3 ground = (skyH + vec3(nightBackground(0.5))) * gain;
+        if (elev >= 0.0) {
+            // A hill flank above the true horizon: hazier towards its crest (aerial perspective).
+            col = ground * (0.78 + 0.5 * smoothstep(terr - radians(0.55), terr, elev));
+        } else {
+            float dep = -elev;
+            // Haze lifts the ground where it recedes into the horizon.
+            ground *= 1.0 + 0.4 * exp(-dep / radians(1.6));
+            // Ground texture: features compress towards the horizon and blur out with distance.
+            float fade = smoothstep(radians(1.0), radians(6.0), dep);
+            if (fade > 0.01) {
+                vec2 gp = vec2(sin(az), cos(az)) * (5.5 / tan(max(dep, radians(0.5))));
+                float t = fbm(gp);
+                float tn = vnoise(gp * 0.3 + 5.0);
+                vec3 tint = mix(vec3(1.06, 0.99, 0.88), vec3(0.88, 0.96, 1.08), tn);
+                ground *= mix(1.0, 0.6 + 0.8 * t, fade);
+                ground *= mix(vec3(1.0), tint, fade * 0.6);
+            }
+            col = ground;
+        }
+    }
+
+    // ---- Tone mapping (identical to SkyRenderModel.toneMap) ----
+    vec3 c = max(col, vec3(0.0)) * uExposure;
+    if (uScotopic > 0.0) {
+        float scot = 0.36 * c.g + 0.62 * c.b + 0.02 * c.r;
+        c = c * (1.0 - uScotopic) + scot * vec3(0.62, 0.80, 1.18) * uScotopic;
+    }
+    float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    vec3 o = vec3(0.0);
+    if (y > 1e-12) {
+        float yd = acesCurve(y);
+        c *= yd / y;
+        float m = max(c.r, max(c.g, c.b));
+        if (m > 1.0) {
+            float sat = clamp((1.0 - yd) / max(m - yd, 1e-9), 0.0, 1.0);
+            c = vec3(yd) + (c - vec3(yd)) * sat;
+        }
+        o = clamp(c, 0.0, 1.0);
+    }
+    vec3 lo = o * 12.92;
+    vec3 hi = 1.055 * pow(o, vec3(1.0 / 2.4)) - 0.055;
+    vec3 srgb = mix(lo, hi, step(vec3(0.0031308), o));
+    // Triangular dither against banding in the dark gradients.
+    float n1 = fract(sin(dot(gl_FragCoord.xy + uDitherSeed, vec2(12.9898, 78.233))) * 43758.5453);
+    float n2 = fract(sin(dot(gl_FragCoord.yx + uDitherSeed * 1.7, vec2(39.3468, 11.135))) * 24634.6345);
+    srgb += (n1 + n2 - 1.0) / 255.0;
+    fragColor = vec4(clamp(srgb, 0.0, 1.0), 1.0);
+}
+"""
+}

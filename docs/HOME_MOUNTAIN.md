@@ -55,7 +55,7 @@ lifecycle; `HomeMountainTest` retains the Persian-calendar season contract.
 Run the package with:
 
 ```sh
-./gradlew :app:testDebugUnitTest --tests 'com.alijafari.red.astronomy.ui.mountain.*'
+./gradlew :app:testDebugUnitTest --tests 'com.zig.astronomy.ui.mountain.*'
 ```
 
 On a device, check Real Sky and Atmospheric Sky at noon, twilight and night,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates app/src/main/java/com/alijafari/red/astronomy/astro_engine/Vsop87dData.kt.
+"""Generates app/src/main/java/com/zig/astronomy/astro_engine/Vsop87dData.kt.
 
 Input: vsop87d.csv from https://github.com/gmiller123456/vsop87-multilang (Languages/CSV/vsop87d.csv),
 the VSOP87D series (Bretagnon & Francou 1988, Bureau des Longitudes): heliocentric ecliptic spherical
@@ -12,7 +12,7 @@ and ≤ 0.4″ (relative) in R for every planet.
 
 Usage:
   python3 gen_vsop87d_kotlin.py --csv vsop87d.csv \
-      --out ../../app/src/main/java/com/alijafari/red/astronomy/astro_engine/Vsop87dData.kt
+      --out ../../app/src/main/java/com/zig/astronomy/astro_engine/Vsop87dData.kt
 """
 import argparse
 import collections
@@ -24,7 +24,7 @@ PINNED_BLOB = "f928345f5f1b5cf2d27263fca252f4b318d8d5c0"
 THRESHOLD = 2e-7
 PLANETS = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"]
 
-HEADER = '''package com.alijafari.red.astronomy.astro_engine
+HEADER = '''package com.zig.astronomy.astro_engine
 
 // GENERATED FILE — do not edit by hand. Produced by tools/ar-sky-assets/gen_vsop87d_kotlin.py from the
 // VSOP87D series (Bretagnon & Francou 1988, Bureau des Longitudes; heliocentric ecliptic & equinox of date,

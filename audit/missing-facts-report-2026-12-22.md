@@ -1,4 +1,4 @@
-# RED Astronomy — Objects Without 5 Genuine Interesting Facts (or With Placeholder Facts)
+# ZIG Astronomy — Objects Without 5 Genuine Interesting Facts (or With Placeholder Facts)
 
 Audit date: 2026-12-22 · Code audited: commit `c514d0c7e161ec07d21932b5244b5053cb26fba7` (branch `arena/b49fc015-lm-arena`) · Method: source-level reconstruction of the canonical merge and the detail-modal rendered-facts path (`audit/facts_audit_2026-12-22.py`); full per-object data in `audit/facts-audit-2026-12-22.json`.
 

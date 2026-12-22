@@ -35,13 +35,13 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MyApplication">
+        android:theme="@style/Theme.ZIG">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:windowLayoutInDisplayCutoutMode="shortEdges"
-            android:theme="@style/Theme.MyApplication">
+            android:theme="@style/Theme.ZIG">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -80,10 +80,10 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
-                <action android:name="com.alijafari.red.astronomy.ACTION_RESCHEDULE_ALL" />
-                <action android:name="com.alijafari.red.astronomy.ACTION_TRIGGER_NOTIFICATION" />
-                <action android:name="com.alijafari.red.astronomy.ACTION_TRIGGER_ISS_NOTIFICATION" />
-                <action android:name="com.alijafari.red.astronomy.ACTION_TRIGGER_OBJECT_NOTIFICATION" />
+                <action android:name="com.zig.astronomy.ACTION_RESCHEDULE_ALL" />
+                <action android:name="com.zig.astronomy.ACTION_TRIGGER_NOTIFICATION" />
+                <action android:name="com.zig.astronomy.ACTION_TRIGGER_ISS_NOTIFICATION" />
+                <action android:name="com.zig.astronomy.ACTION_TRIGGER_OBJECT_NOTIFICATION" />
             </intent-filter>
         </receiver>
     </application>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fresh fact-completeness / placeholder audit for RED Astronomy (2026-12-22).
+Fresh fact-completeness / placeholder audit for ZIG Astronomy (2026-12-22).
 
 Mirrors, in Python, the two Kotlin code paths that decide what a user sees on an
 object information page:
@@ -41,7 +41,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "app/src/main/java/com/alijafari/red/astronomy"
+SRC = ROOT / "app/src/main/java/com/zig/astronomy"
 OUT_MD = ROOT / "audit/missing-facts-report-2026-12-22.md"
 OUT_JSON = ROOT / "audit/facts-audit-2026-12-22.json"
 COMMIT = "c514d0c7e161ec07d21932b5244b5053cb26fba7"
@@ -1045,7 +1045,7 @@ for s in satellites_src:
     })
 
 lines = []
-lines.append("# RED Astronomy — Objects Without 5 Genuine Interesting Facts (or With Placeholder Facts)")
+lines.append("# ZIG Astronomy — Objects Without 5 Genuine Interesting Facts (or With Placeholder Facts)")
 lines.append("")
 lines.append(f"Audit date: {DATE} · Code audited: commit `{COMMIT}` (branch `arena/b49fc015-lm-arena`) · "
              "Method: source-level reconstruction of the canonical merge and the detail-modal rendered-facts path "

@@ -9,7 +9,7 @@ Files in this directory are reproduced verbatim from the upstream projects they 
 * Licence: SIL Open Font License 1.1 — see `Vazirmatn-OFL.txt` (verbatim copy of upstream `OFL.txt`)
 * Author list: see `Vazirmatn-AUTHORS.txt` (verbatim copy of upstream `AUTHORS.txt`)
 * Files bundled, as *static instances* (not the variable-axis font), one per weight actually used by
-  the RED type scale (Normal 400 / Medium 500 / SemiBold 600 / Bold 700). They are used for Persian
+  the ZIG type scale (Normal 400 / Medium 500 / SemiBold 600 / Bold 700). They are used for Persian
   text only; English text keeps the platform default font.
 * Provenance: each file was fetched from the GitHub blob API for the tag above and verified by
   recomputing its git blob SHA-1 against `git ls-tree` for that tag, so the bytes are the upstream
@@ -27,7 +27,7 @@ They are applied in `ui/theme/Type.kt` (`VazirmatnFontFamily`) and switched on p
 
 ## AR sky (Compass/AR screen) — data and imagery
 
-Everything below is used by the AR sky (`app/src/main/java/com/alijafari/red/astronomy/ar/**` and
+Everything below is used by the AR sky (`app/src/main/java/com/zig/astronomy/ar/**` and
 `ui/screens/ar/**`). The asset files in `app/src/main/assets/ar/` are generated reproducibly by
 `tools/ar-sky-assets/build_ar_assets.py`, which refuses to run unless every downloaded source matches
 the git-blob / SHA-1 recorded in the script; the resulting files, their SHA-256 and source hashes are

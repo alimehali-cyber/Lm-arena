@@ -9,7 +9,7 @@ import kotlin.math.sqrt
  * Numerical parameters (EPS_SOFT, DT, MAX_SUBSTEPS, REFINE_TRIGGER) are test-gated
  * stability parameters and are NEVER exposed in the UI.
  *
- * Enforced by [com.alijafari.red.astronomy.gravity.ConstantsCharterTest] (test 31).
+ * Enforced by [com.zig.astronomy.gravity.ConstantsCharterTest] (test 31).
  */
 object EngineConstants {
 

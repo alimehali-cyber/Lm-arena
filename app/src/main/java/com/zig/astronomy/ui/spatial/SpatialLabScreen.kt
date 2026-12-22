@@ -1,0 +1,225 @@
+package com.zig.astronomy.ui.spatial
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import com.zig.astronomy.ui.theme.statusBarsAndCutoutPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zig.astronomy.domain.AppLanguage
+import com.zig.astronomy.domain.ThemeMode
+import com.zig.astronomy.ui.MainUiState
+import com.zig.astronomy.ui.MainViewModel
+import com.zig.astronomy.ui.screens.LabFeatureType
+import com.zig.astronomy.ui.screens.TimeDilationCalculatorScreen
+import com.zig.astronomy.ui.theme.ZigCornerRadius
+import com.zig.astronomy.ui.theme.ZigIconSize
+import com.zig.astronomy.ui.theme.ZigSpacing
+import com.zig.astronomy.ui.theme.ZigTypographyTokens
+import com.zig.antar.ui.AntarRoot
+import com.zig.gravity.ui.GravitySandboxRoot
+
+/**
+ * VisionOS Spatial Glassmorphism Astrophysics Lab Screen — Exact Default [LabScreen] Grid Layout.
+ *
+ * Preserves the exact single-column `LazyColumn` hierarchy of `LabScreen` (`lab_title`,
+ * section header, and full-width `LabFeatureType.entries` stack), dressing each feature card
+ * in frosted translucent Spatial Glass, specular top-edge rim lighting, mesh gradient orbs,
+ * and LED dot-matrix engine codes.
+ */
+@Composable
+fun SpatialLabScreen(
+    uiState: MainUiState,
+    @Suppress("UNUSED_PARAMETER") viewModel: MainViewModel,
+    modifier: Modifier = Modifier
+) {
+    val palette = SpatialTheme.palette
+    val isFa = uiState.language == AppLanguage.PERSIAN
+    var selectedFeature by rememberSaveable { mutableStateOf<LabFeatureType?>(null) }
+
+    if (selectedFeature == LabFeatureType.TIME_DILATION) {
+        TimeDilationCalculatorScreen(
+            uiState = uiState,
+            onBackToLab = { selectedFeature = null },
+            modifier = modifier
+        )
+    } else if (selectedFeature == LabFeatureType.GRAVITY_SANDBOX) {
+        GravitySandboxRoot(
+            onBack = { selectedFeature = null },
+            modifier = modifier,
+            startInPersian = isFa,
+            startInDarkTheme = uiState.themeMode != ThemeMode.LIGHT
+        )
+    } else if (selectedFeature == LabFeatureType.ZIG_BLACKHOLE) {
+        AntarRoot(
+            onBack = { selectedFeature = null },
+            language = uiState.language,
+            uiStyle = uiState.uiStyle,
+            themeMode = uiState.themeMode,
+            modifier = modifier
+        )
+    } else {
+        LazyColumn(
+            modifier = modifier
+                .fillMaxSize()
+                .statusBarsAndCutoutPadding()
+                .testTag("lab_screen"),
+            contentPadding = PaddingValues(horizontal = ZigSpacing.lg, vertical = ZigSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(ZigSpacing.lg)
+        ) {
+            item {
+                Text(
+                    text = if (isFa) "آزمایشگاه اخترفیزیک" else "Astrophysics Lab",
+                    style = ZigTypographyTokens.sectionHeading,
+                    color = palette.textPrimary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ZigSpacing.xs, vertical = ZigSpacing.xs)
+                        .testTag("lab_title")
+                )
+            }
+
+            item {
+                SpatialSectionHeader(
+                    title = if (isFa) "ابزارهای علمی در دسترس" else "Available Scientific Tools",
+                    subtitle = if (isFa) "شبیه‌سازها و ماشین‌حساب‌های اخترفیزیک" else "Astrophysics calculators & simulators"
+                )
+            }
+
+            items(LabFeatureType.entries) { feature ->
+                SpatialLabFeatureCard(
+                    feature = feature,
+                    isFa = isFa,
+                    onClick = {
+                        if (feature.isAvailable) {
+                            selectedFeature = feature
+                        }
+                    }
+                )
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(112.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpatialLabFeatureCard(
+    feature: LabFeatureType,
+    isFa: Boolean,
+    onClick: () -> Unit
+) {
+    val palette = SpatialTheme.palette
+    val (meshPreset, glowAccent, engineCode) = when (feature) {
+        LabFeatureType.TIME_DILATION -> Triple(SpatialMeshPreset.ROSE_TO_ORANGE, SpatialNeonRose, "SR")
+        LabFeatureType.GRAVITY_SANDBOX -> Triple(SpatialMeshPreset.BLUE_TO_PURPLE, SpatialSkyBlue, "NB")
+        LabFeatureType.ZIG_BLACKHOLE -> Triple(SpatialMeshPreset.AURORA_PEACH, SpatialNeonRoseVibrant, "KS")
+    }
+
+    SpatialGlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("lab_feature_card_${feature.name.lowercase()}"),
+        cornerRadius = ZigCornerRadius.xl,
+        contentPadding = PaddingValues(ZigSpacing.lg),
+        elevation = 14.dp,
+        glowAccent = glowAccent,
+        onClick = if (feature.isAvailable) onClick else null
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ZigSpacing.md)
+        ) {
+            // Exact 44.dp leading icon slot upgraded to a Mesh Gradient Orb
+            SpatialMeshPill(
+                preset = meshPreset,
+                isCapsule = true,
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(44.dp)
+            ) {
+                Icon(
+                    imageVector = feature.icon,
+                    contentDescription = null,
+                    tint = if (meshPreset == SpatialMeshPreset.ROSE_TO_ORANGE || meshPreset == SpatialMeshPreset.AURORA_PEACH) {
+                        Color(0xFF23111C)
+                    } else {
+                        Color.White
+                    },
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(ZigIconSize.md)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(ZigSpacing.sm)
+                ) {
+                    Text(
+                        text = if (isFa) feature.titleFa else feature.titleEn,
+                        style = ZigTypographyTokens.sectionHeading.copy(fontSize = 17.sp),
+                        color = if (feature.isAvailable) palette.textPrimary else palette.textSecondary
+                    )
+
+                    DotMatrixText(
+                        text = engineCode,
+                        dotSize = 1.55.dp,
+                        dotGap = 0.6.dp,
+                        charGap = 1.6.dp,
+                        activeColor = palette.dotMatrixInk,
+                        glowColor = glowAccent
+                    )
+                }
+
+                Text(
+                    text = if (isFa) feature.subtitleFa else feature.subtitleEn,
+                    style = ZigTypographyTokens.caption.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (feature.isAvailable) palette.accentInk else palette.textSecondary
+                )
+
+                Text(
+                    text = if (isFa) feature.descriptionFa else feature.descriptionEn,
+                    style = ZigTypographyTokens.bodySecondary,
+                    color = palette.textSecondary,
+                    maxLines = 2
+                )
+            }
+
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = "Open",
+                tint = if (feature.isAvailable) palette.accentInk else palette.textTertiary,
+                modifier = Modifier.size(ZigIconSize.md)
+            )
+        }
+    }
+}

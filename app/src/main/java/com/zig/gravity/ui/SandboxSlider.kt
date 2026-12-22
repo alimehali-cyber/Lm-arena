@@ -32,7 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.alijafari.red.astronomy.ui.theme.RedTypographyTokens
+import com.zig.astronomy.ui.theme.ZigTypographyTokens
 import com.zig.gravity.ui.theme.LocalGravityColors
 
 /**
@@ -91,7 +91,7 @@ fun SandboxSlider(
                         // The app's own caption step, in the theme's dim ink: a slider label on the
                         // sandbox is the same object as a slider label in the inspector of any other
                         // screen, so it is drawn by the same type token.
-                        style = RedTypographyTokens.caption,
+                        style = ZigTypographyTokens.caption,
                         color = colors.onSurfaceDim,
                         modifier = Modifier.weight(1f)
                     )
@@ -99,7 +99,7 @@ fun SandboxSlider(
                 if (readout != null) {
                     Text(
                         text = readout,
-                        style = RedTypographyTokens.caption.copy(fontWeight = FontWeight.SemiBold),
+                        style = ZigTypographyTokens.caption.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.onSurface,
                         modifier = if (tag.isEmpty()) Modifier else Modifier.testTag("${tag}_readout")
                     )

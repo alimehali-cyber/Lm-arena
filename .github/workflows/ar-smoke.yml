@@ -39,7 +39,7 @@ jobs:
 
       - name: Render the AR and Sky Canvas Moon (Robolectric, native graphics)
         continue-on-error: true
-        run: ./gradlew testDebugUnitTest --tests 'com.alijafari.red.astronomy.MoonShowcaseRenderTest' -Pgravity.ci.tests=false --no-daemon
+        run: ./gradlew testDebugUnitTest --tests 'com.zig.astronomy.MoonShowcaseRenderTest' -Pgravity.ci.tests=false --no-daemon
 
       - name: Enable KVM
         run: |

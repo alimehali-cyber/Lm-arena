@@ -1,6 +1,6 @@
 > **Status: superseded in part.** The `GLASS` (`iOS 27` Liquid Glass) theme and the whole glass material
 > have since been removed from the app: `ThemeMode` is `LIGHT` / `DARK` only, every surface is drawn by
-> `RedSurface` (`ui/theme/Surface.kt`), and the `io.github.kyant0:backdrop` dependency is gone. The token
+> `ZigSurface` (`ui/theme/Surface.kt`), and the `io.github.kyant0:backdrop` dependency is gone. The token
 > measurements below — colours, spacing, radii, typography — are still the ones the app ships, so this
 > document remains the record of where those numbers came from. Read decision 1 as "two themes" and
 > decisions 2–3 as history.
@@ -88,7 +88,7 @@ Scale (default size): Large Title 34, Title 1 28, Title 2 22, Title 3 20, Headli
 
 - SF Symbols (system) on iOS; on Android use Material Symbols (outlined/filled) with consistent 24dp optical size.
 - Layered app icons: multiple transparent panes with selective refraction; static top/bottom highlights.
-- Icon sizes: 14/18/22/28/36 (matches RedIconSize).
+- Icon sizes: 14/18/22/28/36 (matches ZigIconSize).
 
 ---
 
@@ -105,11 +105,11 @@ Scale (default size): Large Title 34, Title 1 28, Title 2 22, Title 3 20, Headli
 
 ### 3.2 Token architecture (existing, refined)
 
-- `RedSpacing`: 4/8/12/16/20/24/32/40/48 (8pt grid).
-- `RedCornerRadius`: xs 6, sm 10, md 13, window 40 (cards/sheets/windows), pill 999.
-- `RedElevation`: none/subtle/card/popover/modal/floating.
-- `RedColorTokens`: semantic backgrounds, surfaces, text, borders, accents, status.
-- `RedTheme`: Compose accessor.
+- `ZigSpacing`: 4/8/12/16/20/24/32/40/48 (8pt grid).
+- `ZigCornerRadius`: xs 6, sm 10, md 13, window 40 (cards/sheets/windows), pill 999.
+- `ZigElevation`: none/subtle/card/popover/modal/floating.
+- `ZigColorTokens`: semantic backgrounds, surfaces, text, borders, accents, status.
+- `ZigTheme`: Compose accessor.
 - `LiquidGlassConfig`: clarity, blur, refraction, chromatic, highlight, shadow, tint alpha (transparency slider).
 
 ### 3.2b Corner geometry: squircle everywhere
@@ -128,8 +128,8 @@ and back — a G2 join — so the corner reads as one curve instead of "a rectan
 | Curve constants | `ui/theme/Squircle.kt` (`Squircle.CORNER_HALF`) | 4 cubic Béziers per corner; arc-length nodes solved as G2 cubic Hermites |
 | Shape | `SquircleShape : CornerBasedShape` | drop-in for `RoundedCornerShape`, same RTL mirroring |
 | Call-site API | `squircleShape(radius)` | mirrors `RoundedCornerShape`'s overloads one-for-one |
-| Named shapes | `RedShapes.container / control / item` | token radii, no magic numbers |
-| Material surfaces | `RedShapes.material` -> `MaterialTheme(shapes = ...)` | cards, dialogs, sheets, menus, text fields, chips |
+| Named shapes | `ZigShapes.container / control / item` | token radii, no magic numbers |
+| Material surfaces | `ZigShapes.material` -> `MaterialTheme(shapes = ...)` | cards, dialogs, sheets, menus, text fields, chips |
 | Concentric nesting | `squircleConcentric(outer, gap)` | corner *boxes* share the gap, so curves stay parallel |
 
 Accuracy, measured against the analytic curve on the unit corner box and asserted on every build by
@@ -146,7 +146,7 @@ Accuracy, measured against the analytic curve on the unit corner box and asserte
 |---|---|---|---|
 | `Squircle.EXTENT` | how far the curve **reaches** along each edge, as a multiple of the radius | **1.6** | Apple's `cornerCurveExpansionFactor(.continuous)` is 1.528665; 1.6 is that plus ~5 % |
 | `Squircle.EXPONENT` | how fast it **turns** | **4** (Lamé's squircle proper) | curvature 2.5227 / r at the 45° point; diagonal crossing 0.8409 r of the corner box |
-| `RedCornerRadius.window` | nominal radius | **40 dp** | the curve runs *1.345 r* from the edge, i.e. 54 dp along each side |
+| `ZigCornerRadius.window` | nominal radius | **40 dp** | the curve runs *1.345 r* from the edge, i.e. 54 dp along each side |
 
 Reach is the dial that buys curvature: a circle stops reaching at `1.0 r`, so the straight edge ends
 abruptly; a continuous corner reaches well past its radius, spreads the turn over a longer run, and
@@ -161,7 +161,7 @@ four continuous corners meeting each other, which is the shape the design asked 
 
 **Capsules are the one exception.** A capsule is a rectangle whose radius has reached half its short
 side; its ends are semicircular by definition. Smoothing them would visibly flatten every pill, badge
-and avatar, so capsules stay circular — via the named `RedShapes.capsule`, which makes the intent
+and avatar, so capsules stay circular — via the named `ZigShapes.capsule`, which makes the intent
 explicit at the call site instead of hiding a G1 corner inside a token.
 
 ### 3.3 Theme behavior

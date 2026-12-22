@@ -67,13 +67,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
-import com.alijafari.red.astronomy.domain.AppLanguage
-import com.alijafari.red.astronomy.domain.AppUiStyle
-import com.alijafari.red.astronomy.domain.ThemeMode
-import com.alijafari.red.astronomy.ui.theme.RedElevation
-import com.alijafari.red.astronomy.ui.theme.RedSurface
-import com.alijafari.red.astronomy.ui.theme.RedTheme
-import com.alijafari.red.astronomy.ui.theme.RedTypography
+import com.zig.astronomy.domain.AppLanguage
+import com.zig.astronomy.domain.AppUiStyle
+import com.zig.astronomy.domain.ThemeMode
+import com.zig.astronomy.ui.theme.ZigElevation
+import com.zig.astronomy.ui.theme.ZigSurface
+import com.zig.astronomy.ui.theme.ZigTheme
+import com.zig.astronomy.ui.theme.ZigTypography
 import com.zig.antar.config.AntarCameraMode
 import com.zig.antar.config.AntarObjectMode
 import com.zig.antar.config.AntarPreset
@@ -465,11 +465,11 @@ fun AntarRoot(
                     exit = fadeOut(),
                     modifier = Modifier.align(Alignment.Center)
                 ) {
-                    RedSurface(
+                    ZigSurface(
                         shape = chrome.cardShape,
                         color = chrome.surfaceColor,
                         border = BorderStroke(1.dp, chrome.borderColor),
-                        elevation = RedElevation.popover
+                        elevation = ZigElevation.popover
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
@@ -483,8 +483,8 @@ fun AntarRoot(
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = AntarStrings.loadingShader(isPersian),
-                                style = RedTypography.labelMedium,
-                                color = RedTheme.colors.textPrimary
+                                style = ZigTypography.labelMedium,
+                                color = ZigTheme.colors.textPrimary
                             )
                         }
                     }
@@ -492,11 +492,11 @@ fun AntarRoot(
 
                 // WebGL2 error fallback card
                 if (telemetry.errorMessage != null) {
-                    RedSurface(
+                    ZigSurface(
                         shape = chrome.cardShape,
                         color = chrome.surfaceColor,
-                        border = BorderStroke(1.dp, RedTheme.colors.statusError.copy(alpha = 0.6f)),
-                        elevation = RedElevation.modal,
+                        border = BorderStroke(1.dp, ZigTheme.colors.statusError.copy(alpha = 0.6f)),
+                        elevation = ZigElevation.modal,
                         modifier = Modifier
                             .align(Alignment.Center)
                             .width(340.dp)
@@ -508,21 +508,21 @@ fun AntarRoot(
                             Icon(
                                 imageVector = Icons.Default.Warning,
                                 contentDescription = null,
-                                tint = RedTheme.colors.statusError,
+                                tint = ZigTheme.colors.statusError,
                                 modifier = Modifier.size(28.dp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = AntarStrings.webglErrorTitle(isPersian),
-                                style = RedTypography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = RedTheme.colors.textPrimary,
+                                style = ZigTypography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = ZigTheme.colors.textPrimary,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = telemetry.errorMessage.orEmpty(),
-                                style = RedTypography.bodySmall,
-                                color = RedTheme.colors.textSecondary,
+                                style = ZigTypography.bodySmall,
+                                color = ZigTheme.colors.textSecondary,
                                 textAlign = TextAlign.Center
                             )
                         }

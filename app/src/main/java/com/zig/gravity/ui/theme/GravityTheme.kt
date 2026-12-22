@@ -11,8 +11,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import com.alijafari.red.astronomy.ui.theme.ChromeTokens
-import com.alijafari.red.astronomy.ui.theme.chromeTokens
+import com.zig.astronomy.ui.theme.ChromeTokens
+import com.zig.astronomy.ui.theme.chromeTokens
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -204,7 +204,7 @@ fun SurfaceGradient.brushFor(size: Size): Brush {
  * of its own for the interface: the HUD, the sheets, the chips, the sliders and the labels are drawn
  * on top of that material by ZIG's design system like every other control in the app.
  *
- * So the chrome accent becomes `RedTheme.colors.accentRed`, the ink becomes the theme's text inks, the
+ * So the chrome accent becomes `ZigTheme.colors.accentZig`, the ink becomes the theme's text inks, the
  * panel fill becomes the theme's elevated surface and the hairline becomes the theme's border. In
  * `AppUiStyle.DEFAULT` that is vermilion on obsidian; under the SPATIAL and AETHER providers the same
  * fields already resolve to their own adapted tokens, so the sandbox follows the selected style without

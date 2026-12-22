@@ -11,7 +11,7 @@ import os
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "app", "src", "main", "java", "com", "alijafari", "red", "astronomy")
+SRC = os.path.join(ROOT, "app", "src", "main", "java", "com", "zig", "astronomy")
 
 
 def read(p):

@@ -34,7 +34,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import com.alijafari.red.astronomy.ui.theme.statusBarsAndCutoutPadding
+import com.zig.astronomy.ui.theme.statusBarsAndCutoutPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -77,19 +77,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.alijafari.red.astronomy.ui.theme.ChromeBanner
-import com.alijafari.red.astronomy.ui.theme.ChromeCapsule
-import com.alijafari.red.astronomy.ui.theme.ChromeDivider
-import com.alijafari.red.astronomy.ui.theme.ChromeIconDisc
-import com.alijafari.red.astronomy.ui.theme.ChromePanel
-import com.alijafari.red.astronomy.ui.theme.RedElevation
-import com.alijafari.red.astronomy.ui.theme.ChromeTextAction
-import com.alijafari.red.astronomy.ui.theme.ChromeTone
-import com.alijafari.red.astronomy.ui.theme.RedCornerRadius
-import com.alijafari.red.astronomy.ui.theme.RedIconSize
-import com.alijafari.red.astronomy.ui.theme.RedTypographyTokens
-import com.alijafari.red.astronomy.ui.theme.chromeTokens
-import com.alijafari.red.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.ui.theme.ChromeBanner
+import com.zig.astronomy.ui.theme.ChromeCapsule
+import com.zig.astronomy.ui.theme.ChromeDivider
+import com.zig.astronomy.ui.theme.ChromeIconDisc
+import com.zig.astronomy.ui.theme.ChromePanel
+import com.zig.astronomy.ui.theme.ZigElevation
+import com.zig.astronomy.ui.theme.ChromeTextAction
+import com.zig.astronomy.ui.theme.ChromeTone
+import com.zig.astronomy.ui.theme.ZigCornerRadius
+import com.zig.astronomy.ui.theme.ZigIconSize
+import com.zig.astronomy.ui.theme.ZigTypographyTokens
+import com.zig.astronomy.ui.theme.chromeTokens
+import com.zig.astronomy.ui.theme.squircleShape
 import com.zig.gravity.edu.TutorialContent
 import com.zig.gravity.physics.EngineConstants
 import com.zig.gravity.sim.BodyCatalog
@@ -530,20 +530,20 @@ fun GravitySandboxRoot(
                             Icons.Filled.GpsFixed,
                             contentDescription = null,
                             tint = c.accent,
-                            modifier = Modifier.size(RedIconSize.xs)
+                            modifier = Modifier.size(ZigIconSize.xs)
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = if (fa) "در حال دنبال کردن $fName" else "Following $fName",
                             color = c.accent,
-                            style = RedTypographyTokens.badge.copy(fontWeight = FontWeight.SemiBold)
+                            style = ZigTypographyTokens.badge.copy(fontWeight = FontWeight.SemiBold)
                         )
                         Spacer(Modifier.width(8.dp))
                         Icon(
                             Icons.Filled.Close,
                             contentDescription = if (fa) "پایان دنبال کردن" else "Stop following",
                             tint = c.accent.copy(alpha = 0.8f),
-                            modifier = Modifier.size(RedIconSize.xs)
+                            modifier = Modifier.size(ZigIconSize.xs)
                         )
                     }
                 }
@@ -577,7 +577,7 @@ fun GravitySandboxRoot(
                         }
                         .width(178.dp)
                         .testTag("longpress_menu"),
-                    elevation = RedElevation.popover,
+                    elevation = ZigElevation.popover,
                     shape = chrome.rowShape
                 ) {
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
@@ -650,7 +650,7 @@ fun GravitySandboxRoot(
                 ) {
                     ChromePanel(
                         modifier = Modifier.fillMaxWidth().testTag("camera_panel"),
-                        elevation = RedElevation.popover
+                        elevation = ZigElevation.popover
                     ) {
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                         // §3 ROOT CAUSE. `vm.camera` is a plain class, not Compose state, so a
@@ -774,7 +774,7 @@ private fun MenuItem(text: String, tag: String, onClick: () -> Unit) {
         Text(
             text = text,
             color = c.onSurface,
-            style = RedTypographyTokens.bodySecondary
+            style = ZigTypographyTokens.bodySecondary
         )
     }
 }
@@ -857,7 +857,7 @@ private fun HelpDisc(fa: Boolean, onClick: () -> Unit) {
         Text(
             text = if (fa) "؟" else "?",
             color = c.accent,
-            style = RedTypographyTokens.badge.copy(fontWeight = FontWeight.Bold)
+            style = ZigTypographyTokens.badge.copy(fontWeight = FontWeight.Bold)
         )
     }
 }

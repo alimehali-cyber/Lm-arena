@@ -1,0 +1,1349 @@
+package com.zig.astronomy.ui.aether
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
+import android.view.WindowManager
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import com.zig.astronomy.ui.theme.statusBarsAndCutoutPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.FitScreen
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.zig.astronomy.R
+import com.zig.astronomy.astro_engine.CoordinateEngine
+import com.zig.astronomy.astro_engine.EclipseEngine
+import com.zig.astronomy.astro_engine.ISSEngine
+import com.zig.astronomy.astro_engine.MoonEngine
+import com.zig.astronomy.astro_engine.ObservabilityEngine
+import com.zig.astronomy.astro_engine.SunEngine
+import com.zig.astronomy.astro_engine.TimeEngine
+import com.zig.astronomy.astro_engine.WhatsUpTonightEngine
+import com.zig.astronomy.domain.AppLanguage
+import com.zig.astronomy.domain.CelestialObject
+import com.zig.astronomy.domain.ObjectType
+import com.zig.astronomy.domain.TimeMachineMode
+import com.zig.astronomy.ui.MainUiState
+import com.zig.astronomy.ui.MainViewModel
+import com.zig.astronomy.ui.components.EclipseDetailModal
+import com.zig.astronomy.ui.components.EclipseRender
+import com.zig.astronomy.ui.components.EclipseWindow
+import com.zig.astronomy.ui.components.HeroSkyCanvas
+import com.zig.astronomy.ui.components.MoonPhaseRender
+import com.zig.astronomy.ui.components.SkyCanvasPresentation
+import com.zig.astronomy.ui.home.CatalogObjectsKey
+import com.zig.astronomy.ui.home.EclipseSeriesKey
+import com.zig.astronomy.ui.home.HomeAstroKeys
+import com.zig.astronomy.ui.home.HomeAstroMemo
+import com.zig.astronomy.ui.home.MoonKey
+import com.zig.astronomy.ui.home.TonightEventsKey
+import com.zig.astronomy.ui.home.rememberReadyTimeMs
+import com.zig.astronomy.ui.theme.LocalAppFontFamily
+import com.zig.astronomy.ui.theme.LocalBackdropLuminance
+import com.zig.astronomy.ui.theme.ZigShapes
+import com.zig.astronomy.ui.theme.ZigSpacing
+import com.zig.astronomy.ui.theme.ZigTypographyTokens
+import com.zig.astronomy.ui.theme.backdropInkFor
+import com.zig.astronomy.ui.theme.solidSurface
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private const val AETHER_MOON_REFRESH_MS = 60_000L
+private const val AETHER_CATALOG_REFRESH_MS = 60_000L
+private const val AETHER_ECLIPSE_REFRESH_MS = 3_600_000L
+
+private fun aetherBucketMs(timeMs: Long, isSimulation: Boolean, bucketMs: Long): Long =
+    if (isSimulation || bucketMs <= 0L) timeMs else timeMs - java.lang.Math.floorMod(timeMs, bucketMs)
+
+private enum class AetherTonightFilter {
+    ALL, SOLAR_SYSTEM, DEEP_SKY
+}
+
+/**
+ * Aether Telemetry UI — Spatial Telemetry Dashboard Home Screen:
+ *
+ * - Full-bleed edge-to-edge [HeroSkyCanvas] (`SkyCanvasPresentation.SCENE`) with floating
+ *   an elevated rim-lit Location capsule and the Search lens with the icon-only 360° capsule.
+ * - Frameless Frosted Spatial "What's Up Tonight" telemetry deck directly beneath the sky canvas.
+ * - Clear Frameless Crimson Jewel Hero Card (`36.dp` squircle `#1C020D -> #5E052A -> #9E0B45`,
+ *   1.dp specular rim, completely clear surface).
+ * - Frameless Side-by-Side Vertical Pill Optical Lenses (`ZigShapes.capsule` following `Squircle.kt`
+ *   capsule rules with semicircular rounded top and bottom) housing enlarged concentric 2.5D Moon
+ *   sphere and Eclipse plate renders.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AetherHomeScreen(
+    uiState: MainUiState,
+    viewModel: MainViewModel,
+    @Suppress("UNUSED_PARAMETER") onNavigateToTab: (Int) -> Unit
+) {
+    val palette = AetherTheme.palette
+    val isFa = uiState.language == AppLanguage.PERSIAN
+
+    val liveTimeMs by viewModel.skyLiveClock.timeMs.collectAsState()
+    val isSimulation = uiState.timeMachineState.mode == TimeMachineMode.SIMULATION
+    val activeTimeMs = if (isSimulation) uiState.timeMachineState.simulationTimeMs else liveTimeMs
+
+    val moonKeyMs = rememberReadyTimeMs(
+        targetMs = aetherBucketMs(activeTimeMs, isSimulation, AETHER_MOON_REFRESH_MS),
+        deferUntilReady = !isSimulation,
+        maxDeferredStepMs = 2 * AETHER_MOON_REFRESH_MS
+    ) { HomeAstroKeys.moonKeys(it, uiState) }
+    val catalogKeyMs = rememberReadyTimeMs(
+        targetMs = aetherBucketMs(activeTimeMs, isSimulation, AETHER_CATALOG_REFRESH_MS),
+        deferUntilReady = !isSimulation,
+        maxDeferredStepMs = 2 * AETHER_CATALOG_REFRESH_MS
+    ) { HomeAstroKeys.catalogKeys(it, uiState, isFa) }
+    val eclipseKeyMs = rememberReadyTimeMs(
+        targetMs = aetherBucketMs(activeTimeMs, isSimulation, AETHER_ECLIPSE_REFRESH_MS),
+        deferUntilReady = !isSimulation,
+        maxDeferredStepMs = 2 * AETHER_ECLIPSE_REFRESH_MS
+    ) { HomeAstroKeys.eclipseKeys(it, uiState) }
+
+    val catalogJd = remember(catalogKeyMs) { TimeEngine.getJulianDate(catalogKeyMs) }
+    val allObjects = remember(catalogJd) { HomeAstroMemo.get(CatalogObjectsKey(catalogJd)) }
+    val catalogLastDeg = remember(catalogJd, uiState.userLocation) {
+        TimeEngine.getLAST(catalogJd, uiState.userLocation.longitude)
+    }
+
+    val sunPos = remember(catalogJd) { SunEngine.calculatePosition(catalogJd) }
+    val sunEquatorial = CoordinateEngine.Equatorial(sunPos.raDeg, sunPos.decDeg)
+    val sunHoriz = remember(sunPos, catalogLastDeg, uiState.userLocation) {
+        CoordinateEngine.equatorialToHorizontal(sunEquatorial, catalogLastDeg, uiState.userLocation.latitude)
+    }
+
+    val moonJd = remember(moonKeyMs) { TimeEngine.getJulianDate(moonKeyMs) }
+    val moonData = remember(moonJd, uiState.userLocation) {
+        HomeAstroMemo.get(MoonKey(moonJd, uiState.userLocation.latitude, uiState.userLocation.longitude))
+    }
+
+    val scrubbedMoonMs = remember(moonKeyMs, uiState.moonDayOffset) {
+        moonKeyMs + (uiState.moonDayOffset * 86_400_000f).toLong()
+    }
+    val cardMoonData = remember(scrubbedMoonMs, uiState.userLocation) {
+        val jd = TimeEngine.getJulianDate(scrubbedMoonMs)
+        HomeAstroMemo.get(MoonKey(jd, uiState.userLocation.latitude, uiState.userLocation.longitude))
+    }
+    val cardSunHoriz = remember(scrubbedMoonMs, uiState.userLocation) {
+        val jd = TimeEngine.getJulianDate(scrubbedMoonMs)
+        val pos = SunEngine.calculatePosition(jd)
+        val last = TimeEngine.getLAST(jd, uiState.userLocation.longitude)
+        CoordinateEngine.equatorialToHorizontal(
+            CoordinateEngine.Equatorial(pos.raDeg, pos.decDeg),
+            last,
+            uiState.userLocation.latitude
+        )
+    }
+
+    val sortedObjectsWithObs = remember(
+        allObjects,
+        catalogLastDeg,
+        sunHoriz,
+        moonData,
+        uiState.userLocation,
+        uiState.bortleClass
+    ) {
+        allObjects
+            .filter { it.id != "planet_earth" && it.id != "sat_iss" && it.type != ObjectType.SATELLITE }
+            .map { obj ->
+                val eq = if (obj.id == "moon") {
+                    CoordinateEngine.geocentricToTopocentric(
+                        geocentric = CoordinateEngine.Equatorial(moonData.raDeg, moonData.decDeg),
+                        geocentricDistanceKm = moonData.distanceKm,
+                        lastDeg = catalogLastDeg,
+                        latitudeDeg = uiState.userLocation.latitude,
+                        elevationM = uiState.userLocation.elevationMeters
+                    )
+                } else {
+                    CoordinateEngine.Equatorial(obj.raDeg, obj.decDeg)
+                }
+                val horiz = CoordinateEngine.equatorialToHorizontal(
+                    eq,
+                    catalogLastDeg,
+                    uiState.userLocation.latitude,
+                    uiState.userLocation.elevationMeters
+                )
+                val obs = ObservabilityEngine.calculateObservability(
+                    altitudeDeg = horiz.altitudeDeg,
+                    sunAltitudeDeg = sunHoriz.altitudeDeg,
+                    moonIlluminationPercent = moonData.illuminationPercent,
+                    objectMagnitude = obj.magnitude,
+                    bortleClass = uiState.bortleClass,
+                    objectType = obj.type,
+                    objectId = obj.id
+                )
+                Triple(obj, horiz, obs)
+            }
+            .sortedWith(
+                compareByDescending<Triple<CelestialObject, CoordinateEngine.Horizontal, ObservabilityEngine.ObservabilityResult>> {
+                    it.third.scorePercent
+                }.thenByDescending { it.second.altitudeDeg }
+            )
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { viewModel.setMoonDayOffset(0f) }
+    }
+
+    val tonightHighlights = remember(catalogJd, uiState.userLocation, isFa) {
+        HomeAstroMemo.get(
+            TonightEventsKey(
+                jd = catalogJd,
+                latitude = uiState.userLocation.latitude,
+                longitude = uiState.userLocation.longitude,
+                isFa = isFa,
+                issTle = ISSEngine.cachedTLE
+            )
+        ).take(8)
+    }
+
+    val (nextSolarEclipses, nextLunarEclipses) = remember(
+        uiState.userLocation,
+        eclipseKeyMs,
+        uiState.calendarSystem
+    ) {
+        HomeAstroMemo.get(
+            EclipseSeriesKey(
+                nowMs = eclipseKeyMs,
+                latitude = uiState.userLocation.latitude,
+                longitude = uiState.userLocation.longitude,
+                elevationM = uiState.userLocation.elevationMeters,
+                timezoneId = uiState.userLocation.timezoneId,
+                calendarSystem = uiState.calendarSystem,
+                count = HomeAstroKeys.ECLIPSE_COUNT
+            )
+        )
+    }
+
+    val nextEclipse = remember(nextSolarEclipses, nextLunarEclipses) {
+        listOfNotNull(nextSolarEclipses.firstOrNull(), nextLunarEclipses.firstOrNull())
+            .minByOrNull { it.localPeakTimeMs }
+    }
+
+    var selectedEclipseForDetail by remember { mutableStateOf<EclipseEngine.EclipseResult?>(null) }
+    var isSearchOpen by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var tonightFilter by rememberSaveable { mutableStateOf(AetherTonightFilter.ALL) }
+
+    val filteredHighlights = remember(tonightHighlights, tonightFilter) {
+        when (tonightFilter) {
+            AetherTonightFilter.ALL -> tonightHighlights.take(6)
+            AetherTonightFilter.SOLAR_SYSTEM -> tonightHighlights.filter {
+                val t = it.targetObject?.type
+                t == ObjectType.PLANET || t == ObjectType.MOON || t == ObjectType.SUN
+            }.ifEmpty { tonightHighlights.take(4) }
+            AetherTonightFilter.DEEP_SKY -> tonightHighlights.filter {
+                val t = it.targetObject?.type
+                t != ObjectType.PLANET && t != ObjectType.MOON && t != ObjectType.SUN
+            }.ifEmpty { tonightHighlights.take(4) }
+        }
+    }
+
+    val trimmedQuery = searchQuery.trim()
+    val filteredResults = remember(sortedObjectsWithObs, trimmedQuery) {
+        if (trimmedQuery.isEmpty()) {
+            sortedObjectsWithObs.take(20)
+        } else {
+            val q = trimmedQuery.lowercase(Locale.ROOT)
+            sortedObjectsWithObs.filter { (obj, _, _) ->
+                obj.nameEn.lowercase(Locale.ROOT).contains(q) ||
+                    obj.nameFa.lowercase(Locale.ROOT).contains(q) ||
+                    obj.constellationEn.lowercase(Locale.ROOT).contains(q) ||
+                    obj.constellationFa.lowercase(Locale.ROOT).contains(q) ||
+                    obj.category.lowercase(Locale.ROOT).contains(q) ||
+                    obj.id.lowercase(Locale.ROOT).contains(q)
+            }
+        }
+    }
+
+    val backdropInk = backdropInkFor(LocalBackdropLuminance.current)
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val sceneHeight = (maxHeight * 0.49f).coerceIn(320.dp, 460.dp)
+        // Shifted 32.dp (~5 mm) upwards from 56.dp -> 24.dp so the Location & fullscreen capsules
+        // hug the lower edge of the sky canvas right above What's Up Tonight.
+        val controlsBottom = 24.dp
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("aether_home_scroll"),
+            contentPadding = PaddingValues(bottom = 118.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            // 1. UNTOUCHED SKY SCENE + FLOATING OPTICAL CONTROLS
+            item(key = "aether_sky_hero") {
+                AetherSkyHeroSection(
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    isFa = isFa,
+                    sceneHeight = sceneHeight,
+                    controlsBottom = controlsBottom,
+                    onOpenSearch = { isSearchOpen = true }
+                )
+            }
+
+            // 2. TONIGHT'S TELEMETRY HEADER + MINIMAL 1.DP PILL FILTERS (DIRECTLY UNDER SKY CANVAS)
+            item(key = "aether_tonight_header") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ZigSpacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = if (isFa) "امشب در آسمان" else "What's Up Tonight",
+                                style = ZigTypographyTokens.sectionTitle.copy(
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    letterSpacing = (-0.3).sp,
+                                    shadow = Shadow(
+                                        color = backdropInk.halo,
+                                        offset = Offset.Zero,
+                                        blurRadius = 7f
+                                    )
+                                ),
+                                color = palette.textPrimary
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (isFa) "رویدادهای شاخص نجومی برای مختصات رصدی شما"
+                                else "Live meridian transits & naked-eye highlights",
+                                style = ZigTypographyTokens.caption.copy(
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Light,
+                                    shadow = Shadow(
+                                        color = backdropInk.halo,
+                                        offset = Offset.Zero,
+                                        blurRadius = 6f
+                                    )
+                                ),
+                                color = palette.textSecondary
+                            )
+                        }
+
+                        val countDisplay = if (isFa) {
+                            TimeEngine.formatPersianNumbers(filteredHighlights.size.toString().padStart(2, '0'))
+                        } else {
+                            filteredHighlights.size.toString().padStart(2, '0')
+                        }
+                        AetherRollingDotMatrixCounter(
+                            valueText = countDisplay,
+                            dotSize = 1.95.dp,
+                            dotGap = 0.72.dp,
+                            charGap = 2.4.dp,
+                            color = palette.textPrimary,
+                            glowColor = palette.crimsonGlow
+                        )
+                    }
+
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val filters = listOf(
+                            AetherTonightFilter.ALL to (if (isFa) "همه اجرام" else "All Telemetry"),
+                            AetherTonightFilter.SOLAR_SYSTEM to (if (isFa) "منظومه شمسی" else "Solar System"),
+                            AetherTonightFilter.DEEP_SKY to (if (isFa) "اعماق آسمان" else "Deep Sky")
+                        )
+                        items(filters, key = { it.first.name }) { (filter, label) ->
+                            val selected = tonightFilter == filter
+                            AetherPillBadge(
+                                text = label,
+                                selected = selected,
+                                tint = palette.textPrimary,
+                                onClick = { tonightFilter = filter }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 3. FRAMELESS FROSTED SPATIAL TONIGHT CARD
+            item(key = "aether_tonight_card") {
+                AetherFrostedCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ZigSpacing.lg)
+                        .testTag("home_highlights_card"),
+                    cornerRadius = 36.dp,
+                    contentPadding = PaddingValues(22.dp),
+                    accentGlow = palette.crimsonGlow
+                ) {
+                    filteredHighlights.forEachIndexed { index, event ->
+                        AetherTonightEventRow(
+                            event = event,
+                            isFa = isFa,
+                            onClick = {
+                                when {
+                                    event.id.startsWith("solar_") -> {
+                                        selectedEclipseForDetail = nextSolarEclipses.firstOrNull()
+                                    }
+                                    event.id.startsWith("lunar_") -> {
+                                        selectedEclipseForDetail = nextLunarEclipses.firstOrNull()
+                                    }
+                                    else -> event.targetObject?.let { obj ->
+                                        viewModel.openObjectDetail(obj)
+                                    }
+                                }
+                            }
+                        )
+                        if (index < filteredHighlights.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 14.dp),
+                                thickness = 0.5.dp,
+                                color = palette.mutedTelemetry.copy(alpha = 0.25f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 4. HERO COMPONENT: CLEAR FRAMELESS CRIMSON JEWEL CARD
+            item(key = "aether_hero_jewel_card") {
+                AetherFramelessSkyTelemetryCard(
+                    modifier = Modifier.padding(horizontal = ZigSpacing.lg)
+                )
+            }
+
+            // 5. FRAMELESS SIDE-BY-SIDE VERTICAL PILL OPTICAL LENSES (2.5D Moon + Eclipse Plate)
+            item(key = "aether_moon_eclipse_lenses") {
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ZigSpacing.lg)
+                ) {
+                    val density = LocalDensity.current
+                    val gap = 14.dp
+                    val availableForCards = (maxWidth - gap).coerceAtLeast(0.dp)
+                    val cardWidth = (availableForCards / 2f).coerceAtMost(214.dp)
+                    val renderInset = 10.dp
+                    val renderSize = (cardWidth - renderInset * 2).coerceAtLeast(0.dp)
+                    val fontBoost = ((density.fontScale - 1f).coerceAtLeast(0f) * 44f).dp
+                    val pillHeight = (renderInset + renderSize + 158.dp + fontBoost)
+                        .coerceAtLeast(cardWidth * 1.88f)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        AetherLunarOpticalCard(
+                            uiState = uiState,
+                            viewModel = viewModel,
+                            isFa = isFa,
+                            moonData = cardMoonData,
+                            sunHoriz = cardSunHoriz,
+                            renderSize = renderSize,
+                            renderInset = renderInset,
+                            onScrubDays = { delta -> viewModel.nudgeMoonDayOffset(delta) },
+                            modifier = Modifier
+                                .width(cardWidth)
+                                .height(pillHeight)
+                                .testTag("home_moon_card")
+                        )
+
+                        AetherEclipseOpticalCard(
+                            eclipse = nextEclipse,
+                            isFa = isFa,
+                            renderSize = renderSize,
+                            renderInset = renderInset,
+                            onClick = { viewModel.setShowEclipseWindow(true) },
+                            modifier = Modifier
+                                .width(cardWidth)
+                                .height(pillHeight)
+                                .testTag("home_eclipse_card")
+                        )
+                    }
+                }
+            }
+        }
+
+        // SEARCH OVERLAY
+        AnimatedVisibility(
+            visible = isSearchOpen,
+            enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 5 },
+            exit = fadeOut(tween(140)) + slideOutVertically(tween(180)) { -it / 5 }
+        ) {
+            AetherSkySearchOverlay(
+                searchQuery = searchQuery,
+                onQueryChange = { searchQuery = it },
+                viewModel = viewModel,
+                isFa = isFa,
+                results = filteredResults,
+                onClose = {
+                    searchQuery = ""
+                    isSearchOpen = false
+                }
+            )
+        }
+    }
+
+    if (uiState.showSkyViewer) {
+        AetherFullscreenSkyViewer(
+            uiState = uiState,
+            viewModel = viewModel,
+            isFa = isFa,
+            onDismiss = { viewModel.setShowSkyViewer(false) }
+        )
+    }
+
+    if (uiState.showEclipseWindow) {
+        EclipseWindow(
+            solarEclipses = nextSolarEclipses,
+            lunarEclipses = nextLunarEclipses,
+            language = uiState.language,
+            userLocation = uiState.userLocation,
+            initialFamily = nextEclipse?.event?.type,
+            onDismiss = { viewModel.setShowEclipseWindow(false) }
+        )
+    }
+
+    selectedEclipseForDetail?.let { eclipseRes ->
+        val detailedInfo = remember(eclipseRes, uiState.userLocation) {
+            EclipseEngine.computeDetailedInfo(
+                result = eclipseRes,
+                userLatDeg = uiState.userLocation.latitude,
+                userLonDeg = uiState.userLocation.longitude,
+                timezoneId = uiState.userLocation.timezoneId
+            )
+        }
+        EclipseDetailModal(
+            detailedInfo = detailedInfo,
+            language = uiState.language,
+            onDismiss = { selectedEclipseForDetail = null }
+        )
+    }
+}
+
+@Composable
+private fun AetherSkyHeroSection(
+    uiState: MainUiState,
+    viewModel: MainViewModel,
+    isFa: Boolean,
+    sceneHeight: Dp,
+    controlsBottom: Dp,
+    onOpenSearch: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(sceneHeight + controlsBottom)
+            .testTag("home_sky_scene")
+    ) {
+        HeroSkyCanvas(
+            uiState = uiState,
+            viewModel = viewModel,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(sceneHeight),
+            presentation = SkyCanvasPresentation.SCENE,
+            bottomTailHeight = controlsBottom
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(sceneHeight * 0.30f)
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to Color.Black.copy(alpha = 0.36f),
+                        0.60f to Color.Black.copy(alpha = 0.12f),
+                        1.0f to Color.Transparent
+                    )
+                )
+        )
+
+        // BOTTOM FLOATING RIM-LIT LOCATION, SEARCH & FULLSCREEN CAPSULES
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = ZigSpacing.lg, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .clip(ZigShapes.capsule)
+                    .background(Color(0x5408080C))
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .specularRimBorder(shape = ZigShapes.capsule)
+                    .clickable { viewModel.setShowLocationSelector(true) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .testTag("home_location_selector_button"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Icon(
+                    imageVector = if (uiState.isLiveGpsLocation) Icons.Default.MyLocation else Icons.Outlined.LocationOn,
+                    contentDescription = null,
+                    tint = AetherLightningTint,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = if (uiState.isLiveGpsLocation) {
+                        if (isFa) "GPS زنده" else "Live GPS"
+                    } else {
+                        if (isFa) uiState.userLocation.cityNameFa else uiState.userLocation.cityNameEn
+                    },
+                    style = ZigTypographyTokens.caption.copy(
+                        fontWeight = FontWeight.Light,
+                        fontSize = 12.sp
+                    ),
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AetherOpticalIconLens(
+                    icon = Icons.Outlined.Search,
+                    contentDescription = if (isFa) "جستجوی آسمان" else "Search the sky",
+                    onClick = onOpenSearch,
+                    modifier = Modifier.testTag("top_search_button")
+                )
+
+                AetherOpticalIconLens(
+                    icon = Icons.Outlined.FitScreen,
+                    contentDescription = if (isFa) "نمایش تمام‌صفحه آسمان" else "Open fullscreen sky",
+                    onClick = { viewModel.setShowSkyViewer(true) },
+                    modifier = Modifier.testTag("home_sky_expand_button")
+                )
+            }
+        }
+    }
+}
+
+/**
+ * HERO COMPONENT: Clear Frameless Crimson Jewel Card (`squircleShape(36.dp)`).
+ *
+ * Deep crimson radial optical jewel (`#1C020D` center -> `#5E052A` mid -> `#9E0B45` edge)
+ * with a 1.dp directional specular rim and a completely clear, unobstructed surface.
+ */
+@Composable
+private fun AetherFramelessSkyTelemetryCard(
+    modifier: Modifier = Modifier
+) {
+    AetherJewelCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(248.dp)
+            .testTag("aether_hero_telemetry_card"),
+        jewelTone = AetherJewelTone.CRIMSON,
+        cornerRadius = 36.dp,
+        contentPadding = PaddingValues(26.dp),
+        elevation = 28.dp
+    ) {
+    }
+}
+
+@Composable
+private fun AetherLunarOpticalCard(
+    uiState: MainUiState,
+    viewModel: MainViewModel,
+    isFa: Boolean,
+    moonData: MoonEngine.MoonData,
+    sunHoriz: CoordinateEngine.Horizontal,
+    renderSize: Dp,
+    renderInset: Dp,
+    onScrubDays: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val illumInt = moonData.illuminationPercent.roundToInt()
+    val illumText = if (isFa) {
+        TimeEngine.formatPersianNumbers(illumInt.toString().padStart(2, '0'))
+    } else {
+        illumInt.toString().padStart(2, '0')
+    }
+    val phaseName = if (isFa) moonData.phaseNameFa else moonData.phaseNameEn
+
+    AetherJewelCard(
+        modifier = modifier,
+        jewelTone = AetherJewelTone.SAPPHIRE,
+        shape = ZigShapes.capsule,
+        contentPadding = PaddingValues(
+            start = renderInset,
+            top = renderInset,
+            end = renderInset,
+            bottom = 22.dp
+        ),
+        elevation = 22.dp,
+        onClick = { viewModel.setShowMoonWindow(true) }
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(renderSize)
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = CircleShape,
+                        clip = false,
+                        ambientColor = Color.Black.copy(alpha = 0.50f),
+                        spotColor = AetherSapphireCoreEdge.copy(alpha = 0.45f)
+                    )
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures { change, dragAmount ->
+                            change.consume()
+                            onScrubDays(dragAmount / 16f)
+                        }
+                    }
+                    .testTag("home_moon_card_render"),
+                contentAlignment = Alignment.Center
+            ) {
+                MoonPhaseRender(
+                    moonData = moonData,
+                    sunHoriz = sunHoriz,
+                    latitude = uiState.userLocation.latitude,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        text = if (isFa) "ماه" else "Lunar Lens",
+                        style = ZigTypographyTokens.caption.copy(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = Color.White.copy(alpha = 0.86f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    AetherPillBadge(text = if (isFa) "٪" else "%")
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                AetherRollingDotMatrixCounter(
+                    valueText = illumText,
+                    dotSize = 2.35.dp,
+                    dotGap = 0.85.dp,
+                    charGap = 3.0.dp,
+                    color = AetherGlowWhite,
+                    glowColor = AetherSapphireCoreEdge
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = phaseName,
+                    style = ZigTypographyTokens.caption.copy(
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Light
+                    ),
+                    color = Color.White.copy(alpha = 0.76f),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Box(
+                modifier = Modifier
+                    .height(22.dp)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AetherMicroStepper(
+                    onDecrement = { onScrubDays(-1f) },
+                    onIncrement = { onScrubDays(1f) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AetherEclipseOpticalCard(
+    eclipse: EclipseEngine.EclipseResult?,
+    isFa: Boolean,
+    renderSize: Dp,
+    renderInset: Dp,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val eclipseType = eclipse?.localType ?: EclipseEngine.EclipseType.TOTAL_SOLAR
+    val daysUntil = eclipse?.daysRemaining?.coerceAtLeast(0) ?: 0
+    val daysText = remember(daysUntil, isFa) {
+        val raw = daysUntil.coerceAtMost(999).toString().padStart(2, '0')
+        if (isFa) TimeEngine.formatPersianNumbers(raw) else raw
+    }
+    val titleText = remember(eclipse, isFa) {
+        if (eclipse == null) {
+            if (isFa) "گرفت بعدی" else "Next Eclipse"
+        } else {
+            if (isFa) eclipse.localNameFa else eclipse.localNameEn
+        }
+    }
+    val dateSubtitle = remember(eclipse, isFa) {
+        if (eclipse == null) {
+            if (isFa) "در حال محاسبه" else "Calculating"
+        } else {
+            if (isFa) eclipse.formattedDateFa else eclipse.formattedDateEn
+        }
+    }
+
+    AetherJewelCard(
+        modifier = modifier,
+        jewelTone = AetherJewelTone.EMERALD,
+        shape = ZigShapes.capsule,
+        contentPadding = PaddingValues(
+            start = renderInset,
+            top = renderInset,
+            end = renderInset,
+            bottom = 22.dp
+        ),
+        elevation = 22.dp,
+        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(renderSize)
+                    .testTag("home_eclipse_card_render"),
+                contentAlignment = Alignment.Center
+            ) {
+                EclipseRender(
+                    type = eclipseType,
+                    contentDescription = titleText,
+                    elevationDp = 12.dp,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .aspectRatio(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        text = if (isFa) "گرفت" else "Eclipse",
+                        style = ZigTypographyTokens.caption.copy(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = Color.White.copy(alpha = 0.86f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    AetherPillBadge(text = if (isFa) "روز" else "DAYS")
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                AetherRollingDotMatrixCounter(
+                    valueText = daysText,
+                    dotSize = 2.35.dp,
+                    dotGap = 0.85.dp,
+                    charGap = 3.0.dp,
+                    color = AetherGlowWhite,
+                    glowColor = AetherEmeraldCoreEdge
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = titleText,
+                    style = ZigTypographyTokens.caption.copy(
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Light
+                    ),
+                    color = Color.White.copy(alpha = 0.78f),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Box(
+                modifier = Modifier
+                    .height(22.dp)
+                    .padding(horizontal = 18.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = dateSubtitle,
+                    style = ZigTypographyTokens.caption.copy(
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Light
+                    ),
+                    color = Color.White.copy(alpha = 0.62f),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AetherTonightEventRow(
+    event: WhatsUpTonightEngine.TonightEvent,
+    isFa: Boolean,
+    onClick: () -> Unit
+) {
+    val palette = AetherTheme.palette
+    val obj = event.targetObject
+    val scoreFraction = when (event.visibilityStatus) {
+        WhatsUpTonightEngine.EventVisibilityStatus.OPTIMAL -> 0.92f
+        WhatsUpTonightEngine.EventVisibilityStatus.GOOD -> 0.76f
+        WhatsUpTonightEngine.EventVisibilityStatus.MARGINAL -> 0.52f
+        WhatsUpTonightEngine.EventVisibilityStatus.NOT_VISIBLE -> 0.24f
+    }
+    val readout = remember(obj, scoreFraction, isFa) {
+        val m = obj?.magnitude
+        if (m != null && m < 25.0) {
+            val raw = String.format(Locale.US, "%.1f", m)
+            if (isFa) TimeEngine.formatPersianNumbers(raw) else raw
+        } else {
+            val pct = (scoreFraction * 99f).roundToInt().toString()
+            if (isFa) TimeEngine.formatPersianNumbers(pct) else pct
+        }
+    }
+
+    val splineSample = remember(scoreFraction) {
+        listOf(0.18f, scoreFraction * 0.65f, scoreFraction, scoreFraction * 0.78f, 0.28f)
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(7.dp)
+                .clip(CircleShape)
+                .background(
+                    if (scoreFraction >= 0.7f) palette.glowWhite else palette.mutedTelemetry
+                )
+        )
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (isFa) event.titleFa else event.titleEn,
+                style = ZigTypographyTokens.bodyPrimary.copy(
+                    fontSize = 14.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = (-0.2).sp
+                ),
+                color = palette.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = if (isFa) event.explanationFa else event.explanationEn,
+                style = ZigTypographyTokens.caption.copy(
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Light
+                ),
+                color = palette.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            AetherDotMatrixText(
+                text = readout,
+                dotSize = 1.65.dp,
+                dotGap = 0.62.dp,
+                charGap = 2.0.dp,
+                color = palette.textPrimary,
+                glowColor = palette.crimsonGlow
+            )
+            AetherSplineCurveCanvas(
+                points = splineSample,
+                activeFraction = 0.52f,
+                curveColor = palette.mutedTelemetry,
+                glowColor = palette.crimsonGlow,
+                modifier = Modifier
+                    .width(52.dp)
+                    .height(18.dp)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AetherSkySearchOverlay(
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    viewModel: MainViewModel,
+    isFa: Boolean,
+    results: List<Triple<CelestialObject, CoordinateEngine.Horizontal, ObservabilityEngine.ObservabilityResult>>,
+    onClose: () -> Unit
+) {
+    val palette = AetherTheme.palette
+    val focusRequester = remember { FocusRequester() }
+    val appFont = LocalAppFontFamily.current
+
+    BackHandler(onBack = onClose)
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.canvasVoid.copy(alpha = 0.92f))
+            .statusBarsAndCutoutPadding()
+            .imePadding()
+            .padding(horizontal = ZigSpacing.lg, vertical = 12.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            AetherFrostedCard(
+                cornerRadius = 36.dp,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                accentGlow = palette.crimsonGlow
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Search,
+                        contentDescription = null,
+                        tint = palette.textPrimary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = onQueryChange,
+                        placeholder = {
+                            Text(
+                                text = if (isFa) "جستجوی ستاره، سیاره، سحابی..." else "Search stars, planets, nebulae...",
+                                style = ZigTypographyTokens.bodySecondary.copy(fontWeight = FontWeight.Light),
+                                color = palette.mutedTelemetry
+                            )
+                        },
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            fontFamily = appFont,
+                            fontWeight = FontWeight.Light,
+                            fontSize = 15.sp,
+                            color = palette.textPrimary
+                        ),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            cursorColor = palette.crimsonGlow
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester)
+                            .testTag("sky_search_input")
+                    )
+                    AetherOpticalIconLens(
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.close),
+                        onClick = onClose,
+                        size = 34.dp,
+                        iconSize = 16.dp
+                    )
+                }
+            }
+
+            if (results.isNotEmpty()) {
+                AetherFrostedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 36.dp,
+                    contentPadding = PaddingValues(18.dp)
+                ) {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(results.take(25), key = { it.first.id }) { (obj, horiz, _) ->
+                            val altStr = String.format(Locale.US, "%+.0f°", horiz.altitudeDeg)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        viewModel.openObjectDetail(obj)
+                                        onClose()
+                                    }
+                                    .padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = if (isFa) obj.nameFa else obj.nameEn,
+                                        style = ZigTypographyTokens.bodyPrimary.copy(fontWeight = FontWeight.Light),
+                                        color = palette.textPrimary
+                                    )
+                                    Text(
+                                        text = if (isFa) obj.constellationFa.ifEmpty { obj.category }
+                                        else obj.constellationEn.ifEmpty { obj.category },
+                                        style = ZigTypographyTokens.caption.copy(fontWeight = FontWeight.Light),
+                                        color = palette.textSecondary
+                                    )
+                                }
+                                AetherDotMatrixText(
+                                    text = if (isFa) TimeEngine.formatPersianNumbers(altStr) else altStr,
+                                    dotSize = 1.75.dp,
+                                    dotGap = 0.65.dp,
+                                    charGap = 2.0.dp,
+                                    color = if (horiz.altitudeDeg > 0) palette.textPrimary else palette.mutedTelemetry,
+                                    glowColor = if (horiz.altitudeDeg > 0) palette.crimsonGlow else null
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findAetherActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findAetherActivity()
+    else -> null
+}
+
+@Composable
+private fun AetherFullscreenSkyViewer(
+    uiState: MainUiState,
+    viewModel: MainViewModel,
+    isFa: Boolean,
+    onDismiss: () -> Unit
+) {
+    val hostView = LocalView.current
+    val activity = remember(hostView) { hostView.context.findAetherActivity() }
+
+    val originalOrientation = rememberSaveable {
+        mutableIntStateOf(activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
+    }
+    DisposableEffect(activity) {
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        onDispose {
+            if (activity?.isChangingConfigurations != true) {
+                activity?.requestedOrientation = originalOrientation.intValue
+            }
+        }
+    }
+    BackHandler { onDismiss() }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        val dialogView = LocalView.current
+        val dialogWindow = (dialogView.parent as? DialogWindowProvider)?.window
+        AetherFullscreenWindowSideEffect(dialogWindow, dialogView)
+
+        CompositionLocalProvider(
+            LocalLayoutDirection provides if (isFa) LayoutDirection.Rtl else LayoutDirection.Ltr
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .testTag("sky_canvas_fullscreen")
+            ) {
+                HeroSkyCanvas(
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsAndCutoutPadding()
+                        .padding(ZigSpacing.md)
+                        .size(38.dp)
+                        .solidSurface(
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.38f),
+                            border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.32f))
+                        )
+                        .clickable(onClick = onDismiss)
+                        .testTag("sky_canvas_fullscreen_close"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = if (isFa) "بستن نمای تمام‌صفحه" else "Close fullscreen sky",
+                        tint = Color(0xFFF8FAFF),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AetherFullscreenWindowSideEffect(
+    dialogWindow: android.view.Window?,
+    dialogView: android.view.View
+) {
+    DisposableEffect(dialogWindow) {
+        if (dialogWindow != null) {
+            dialogWindow.setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT
+            )
+            dialogWindow.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
+            dialogWindow.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            WindowCompat.setDecorFitsSystemWindows(dialogWindow, false)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                dialogWindow.attributes = dialogWindow.attributes.apply {
+                    layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
+            val controller = WindowInsetsControllerCompat(dialogWindow, dialogView)
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { }
+    }
+}

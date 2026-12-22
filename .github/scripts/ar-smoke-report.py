@@ -33,8 +33,8 @@ def read(path: str) -> str:
 
 
 def app_pid_lines(logcat: str) -> list:
-    pids = set(re.findall(r"Start proc (\d+):com\.alijafari\.red\.astronomy/", logcat))
-    pids |= set(re.findall(r"\s(\d+)\s+\d+\s+[A-Z]\s+AndroidRuntime: Process: com\.alijafari", logcat))
+    pids = set(re.findall(r"Start proc (\d+):com\.zig\.astronomy/", logcat))
+    pids |= set(re.findall(r"\s(\d+)\s+\d+\s+[A-Z]\s+AndroidRuntime: Process: com\.zig\.astronomy", logcat))
     keep = []
     for line in logcat.splitlines():
         parts = line.split()
@@ -47,7 +47,7 @@ def app_pid_lines(logcat: str) -> list:
             keep.append(line)
         elif tag in TAGS and level in ("E", "F"):
             keep.append(line)
-        elif "FATAL" in line or "com.alijafari" in line and level in ("E", "W", "F"):
+        elif "FATAL" in line or "com.zig.astronomy" in line and level in ("E", "W", "F"):
             keep.append(line)
     return keep
 
@@ -58,14 +58,14 @@ def profiler_reports(inst: str) -> list:
 
 
 def case_pids(logcat: str) -> set:
-    return set(re.findall(r"Start proc (\d+):com\.alijafari\.red\.astronomy", logcat))
+    return set(re.findall(r"Start proc (\d+):com\.zig\.astronomy", logcat))
 
 
 def dropbox_anrs(dump: str, pids: set) -> list:
     """data_app_anr entries of this case's app processes: (subject, main-thread stack)."""
     out = []
     for entry in re.split(r"\n={20,}\n", dump):
-        if "com.alijafari.red.astronomy" not in entry:
+        if "com.zig.astronomy" not in entry:
             continue
         pid = re.search(r"^PID: (\d+)", entry, re.M)
         if pids and (pid is None or pid.group(1) not in pids):
@@ -112,7 +112,7 @@ def main() -> int:
         anr_summary = []
         all_lines = logcat.splitlines()
         for idx, ln in enumerate(all_lines):
-            if "ANR in com.alijafari" in ln:
+            if "ANR in com.zig.astronomy" in ln:
                 anr_summary.extend(all_lines[idx:idx + 6])
         anrs = dropbox_anrs(read(f"{OUT}/{label}.anr.txt"), case_pids(logcat))
         anr_text = "\n".join(anr_summary)[:3000]

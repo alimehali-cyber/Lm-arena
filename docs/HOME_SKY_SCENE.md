@@ -78,7 +78,7 @@ no reason anyone could read. One height settles it, and it is taken *between* th
 comes down from a full square (`square`), the eclipse grows up out of its band (`0.5 × square`), and both end
 up with a picture the same size as the other's. The stack is `2 × cardHeight + gap` — the same total height
 the square-plus-strip pair had, so the sky band above it is untouched. The gap between the cards, above them
-and below them is the feed's own `RedSpacing.md`.
+and below them is the feed's own `ZigSpacing.md`.
 
 The Moon's square is still a square on the same gutters as before, and the render is still inscribed in it
 with the same 8 dp inset and the same `MoonPhaseRender` call — it is simply the shared square now, so the
@@ -91,7 +91,7 @@ Moon and the eclipse plate are drawn at one size.
 | Moon | `MoonPhaseRender` in its old square and nothing else — no phase name, no percentage, no date | drag scrubs ±30 days (shared with the Moon window); tap opens the Moon window |
 | Readout | clock, condition, date and the Moon's state, on the card's end side | none — it is a caption |
 
-The card is one `squircleShape(RedCornerRadius.window)` `RedSurface`; the Moon keeps the start side
+The card is one `squircleShape(ZigCornerRadius.window)` `ZigSurface`; the Moon keeps the start side
 — the right in Persian, the left in English, the same side the Moon tile has always been on — and the
 readout fills the other column, so the eye reads *where* on one side and *when* on the other.
 
@@ -258,7 +258,7 @@ sky is the product and the instant it is drawn for is the caption:
 
 It reads the same instant the sky is drawn for: `SkyTimeModel.effectiveJd(instant, skyDragOffsetHours)`.
 The drag offset is collected inside `MoonCardReadout`, not in `HomeScreen`, so a per-frame scrub recomposes
-this caption and nothing else. The ink comes from `RedTheme.colors`, which `RedSurface` resolves
+this caption and nothing else. The ink comes from `ZigTheme.colors`, which `ZigSurface` resolves
 against the glass it hands down, so the numbers stay legible on every theme. And every value comes from the
 same state the card is drawn from, so the numbers and the sky can never disagree.
 
@@ -285,7 +285,7 @@ pixels, so it is built to belong to the sky rather than to sit on top of it (`Se
 - **it never jumps.** Its offset is resolved from the card's measured size (the card is held invisible for
   the single frame that measurement takes) and clamped inside the canvas, so a long name near an edge stays
   on screen;
-- **it is quiet:** one dark surface at `RedCornerRadius.md`, one 0.7 dp hairline, no accent-coloured ring,
+- **it is quiet:** one dark surface at `ZigCornerRadius.md`, one 0.7 dp hairline, no accent-coloured ring,
   no chevron. A 6 dp dot in the object's own accent, the name at 13 sp, one muted 10.5 sp line saying what
   the object is. The whole card is the tap target, and it still auto-dismisses after four seconds.
 

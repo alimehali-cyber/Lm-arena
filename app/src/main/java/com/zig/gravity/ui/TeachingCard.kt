@@ -23,7 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.alijafari.red.astronomy.ui.components.HideStatusBar
+import com.zig.astronomy.ui.components.HideStatusBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -37,7 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alijafari.red.astronomy.ui.theme.squircleShape
+import com.zig.astronomy.ui.theme.squircleShape
 import com.zig.gravity.edu.Challenge
 import com.zig.gravity.edu.Challenges
 import com.zig.gravity.edu.Glossary
