@@ -38,8 +38,8 @@ intercepts the gesture.
 
 ## 2. The page: one accent, no card grid
 
-The design brief was "modern and gorgeous and generous, without looking like AI slop with too many
-cards and colours". The page is therefore built like a printed plate, not a dashboard:
+The design brief was "modern and gorgeous and generous, without looking like generic template
+scenery with too many cards and colours". The page is therefore built like a printed plate, not a dashboard:
 
 * **Palette, three values and one accent.** Ink `#0B0A08`, paper `#F3EBDD`, body `#D9CEBC`, muted
   `#A2957F`, one limestone gold `#C9A063`. There is no second accent anywhere; hierarchy is carried

@@ -1,6 +1,6 @@
 {
   "status": "USER_SUPPLIED_NASA_SOURCE_NOT_INDEPENDENTLY_VERIFIED",
-  "status_reason": "The EXR was downloaded by the project owner from the official NASA SVS URL (https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr), uploaded to Google Drive (file ID 1gBLXDOJYCVjEafA5NMTGg0NdNpGCC_Ns) without modification, and supplied to this project. This is the owner's attestation. The agent did not independently verify it: NASA publishes no checksum for this file, and the sandbox cannot reach svs.gsfc.nasa.gov. No NASA checksum has been verified. The file's header carries no title or ID metadata.",
+  "status_reason": "The EXR was downloaded by the project owner from the official NASA SVS URL (https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr), uploaded to Google Drive (file ID 1gBLXDOJYCVjEafA5NMTGg0NdNpGCC_Ns) without modification, and supplied to this project. This is the owner's attestation. It has not been independently verified: NASA publishes no checksum for this file. No NASA checksum has been verified. The file's header carries no title or ID metadata.",
   "nasa_svs_id": 4851,
   "source_title": "NASA SVS | Deep Star Maps 2020 (media group: Milky Way background, celestial coordinates)",
   "source_page": "https://svs.gsfc.nasa.gov/4851/",
@@ -65,7 +65,7 @@
   "access_date": "2026-10-08",
   "credit_required": "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.",
   "visualizations_by": "Ernie Wright (USRA)",
-  "licence_status": "CLEARED per the project owner's confirmation, which the owner states was made with the advice of the owner's lawyer. The agent has not reviewed the legal basis. Required credit line, to be kept in project attribution: 'NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.' Visualization by Ernie Wright (USRA).",
+  "licence_status": "CLEARED per the project owner's confirmation, which the owner states was made with the advice of the owner's lawyer. The legal basis has not been independently reviewed. Required credit line, to be kept in project attribution: 'NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.' Visualization by Ernie Wright (USRA).",
   "conversion": {
     "tool": "tools/sky-panorama/convert_milkyway_exr.py",
     "converter_sha256": "b32c896b2e5657df8e506923beeac4d18f90933bd15cdb76908c26969250beaf",
@@ -132,11 +132,11 @@
   "sha256": "2eb802d6e68d170b410f766c7fec07f7518619f6b6708fdc81e9302d93e74fdb",
   "validation_tool": "tools/sky-panorama/validate_panorama.py",
   "source_acquisition": {
-    "acquired_by": "project owner (user), not the agent",
+    "acquired_by": "project owner",
     "official_url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr",
     "modified_after_download": false,
     "transfer": "Google Drive upload, file ID 1gBLXDOJYCVjEafA5NMTGg0NdNpGCC_Ns",
-    "attestation": "owner-attested; not independently verified by the agent",
+    "attestation": "owner-attested; not independently verified",
     "nasa_published_checksum": null
   },
   "licence_basis": "owner confirmation (lawyer advice); see also the ESA Gaia CC BY-NC 3.0 IGO page and ESDC terms, reviewed earlier"

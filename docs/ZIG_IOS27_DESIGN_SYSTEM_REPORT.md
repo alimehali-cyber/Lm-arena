@@ -290,9 +290,9 @@ Common: large title "ZIG" 34pt bold; 16pt margins; 52pt rows; 44pt tap targets.
 
 ---
 
-## 6. Best Repos / Sources for an AI Coding Agent
+## 6. Best Repos / Sources
 
-1. **seunghan91/ios27-design-system** — measured tokens (colors, spacing, radii, typography, materials, icons, animations), 36 component specs, 48 page recipes. Primary reference. `/tmp/ios27-design-system`.
+1. **seunghan91/ios27-design-system** — measured tokens (colors, spacing, radii, typography, materials, icons, animations), 36 component specs, 48 page recipes. Primary reference.
 2. **Apple HIG** — `developer.apple.com/design/human-interface-guidelines` — principles, components, accessibility.
 3. **Apple Design Resources** — Figma/Sketch kits (official).
 4. **WWDC 2025/2026 videos** — "Meet Liquid Glass", "Get to know the new design system", iOS 27 changes.
