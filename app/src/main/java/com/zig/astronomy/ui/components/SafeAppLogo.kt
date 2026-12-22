@@ -26,7 +26,7 @@ import com.zig.astronomy.ui.theme.squircleShape
 @Composable
 fun SafeAppLogo(
     modifier: Modifier = Modifier,
-    @DrawableRes logoResId: Int = R.drawable.red_app_logo_display,
+    @DrawableRes logoResId: Int = R.drawable.zig_app_logo_display,
     fallbackIcon: ImageVector = Icons.Default.Stars,
     cornerRadius: Dp = 10.dp
 ) {

@@ -44,11 +44,11 @@ val EstedadFontFamily = FontFamily.Default
  * run inside a Persian string, since the switch is per-locale and not per-script — keeps the
  * platform default face, exactly as before Vazirmatn was bundled.
  */
-fun redFontFamily(isPersian: Boolean): FontFamily =
+fun zigFontFamily(isPersian: Boolean): FontFamily =
     if (isPersian) VazirmatnFontFamily else FontFamily.Default
 
 /**
- * The face [REDTheme] resolved for the current locale. Text drawn outside the Material text
+ * The face [ZigTheme] resolved for the current locale. Text drawn outside the Material text
  * pipeline (Canvas labels measured with a `TextMeasurer`) has no ambient text style to inherit from,
  * so those call sites read this instead.
  */
@@ -62,7 +62,7 @@ val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { FontFamily.Defau
  * top-level `Typography` property, and an unqualified `Typography(...)` call in the same package
  * would resolve to that property instead of the constructor.
  */
-private fun redTypography(family: FontFamily): Typography = androidx.compose.material3.Typography(
+private fun zigTypography(family: FontFamily): Typography = androidx.compose.material3.Typography(
     // Large Display (Hero astronomical stats or prominent headers)
     displayLarge = TextStyle(
         fontFamily = family,
@@ -180,14 +180,14 @@ private fun redTypography(family: FontFamily): Typography = androidx.compose.mat
 )
 
 /** The scale as it renders for English (and for previews): the platform face. */
-val Typography = redTypography(FontFamily.Default)
+val Typography = zigTypography(FontFamily.Default)
 
 /**
- * The Material 3 scale for the active locale. One call, in [REDTheme], re-faces the whole app — no
+ * The Material 3 scale for the active locale. One call, in [ZigTheme], re-faces the whole app — no
  * per-Text patching anywhere. English returns the identical instance it always used.
  */
-fun redTypographyFor(isPersian: Boolean): Typography =
-    if (isPersian) redTypography(VazirmatnFontFamily) else Typography
+fun zigTypographyFor(isPersian: Boolean): Typography =
+    if (isPersian) zigTypography(VazirmatnFontFamily) else Typography
 
 /**
  * Specialized Typography tokens for astronomical / numerical / data display, and the ZIG
@@ -284,71 +284,71 @@ internal object ZigTypeBase {
 }
 
 object ZigTypographyTokens {
-    /** heroDisplay — rendered with the locale face (see [redLocalized]). */
+    /** heroDisplay — rendered with the locale face (see [zigLocalized]). */
     val heroDisplay: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.heroDisplay)
+        get() = zigLocalized(ZigTypeBase.heroDisplay)
 
-    /** sectionHeading — rendered with the locale face (see [redLocalized]). */
+    /** sectionHeading — rendered with the locale face (see [zigLocalized]). */
     val sectionHeading: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.sectionHeading)
+        get() = zigLocalized(ZigTypeBase.sectionHeading)
 
-    /** bodyPrimary — rendered with the locale face (see [redLocalized]). */
+    /** bodyPrimary — rendered with the locale face (see [zigLocalized]). */
     val bodyPrimary: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.bodyPrimary)
+        get() = zigLocalized(ZigTypeBase.bodyPrimary)
 
-    /** bodySecondary — rendered with the locale face (see [redLocalized]). */
+    /** bodySecondary — rendered with the locale face (see [zigLocalized]). */
     val bodySecondary: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.bodySecondary)
+        get() = zigLocalized(ZigTypeBase.bodySecondary)
 
-    /** numberLarge — rendered with the locale face (see [redLocalized]). */
+    /** numberLarge — rendered with the locale face (see [zigLocalized]). */
     val numberLarge: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.numberLarge)
+        get() = zigLocalized(ZigTypeBase.numberLarge)
 
-    /** numberMedium — rendered with the locale face (see [redLocalized]). */
+    /** numberMedium — rendered with the locale face (see [zigLocalized]). */
     val numberMedium: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.numberMedium)
+        get() = zigLocalized(ZigTypeBase.numberMedium)
 
-    /** numberSmall — rendered with the locale face (see [redLocalized]). */
+    /** numberSmall — rendered with the locale face (see [zigLocalized]). */
     val numberSmall: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.numberSmall)
+        get() = zigLocalized(ZigTypeBase.numberSmall)
 
-    /** screenTitle — rendered with the locale face (see [redLocalized]). */
+    /** screenTitle — rendered with the locale face (see [zigLocalized]). */
     val screenTitle: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.screenTitle)
+        get() = zigLocalized(ZigTypeBase.screenTitle)
 
-    /** sectionTitle — rendered with the locale face (see [redLocalized]). */
+    /** sectionTitle — rendered with the locale face (see [zigLocalized]). */
     val sectionTitle: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.sectionTitle)
+        get() = zigLocalized(ZigTypeBase.sectionTitle)
 
-    /** caption — rendered with the locale face (see [redLocalized]). */
+    /** caption — rendered with the locale face (see [zigLocalized]). */
     val caption: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.caption)
+        get() = zigLocalized(ZigTypeBase.caption)
 
-    /** badge — rendered with the locale face (see [redLocalized]). */
+    /** badge — rendered with the locale face (see [zigLocalized]). */
     val badge: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(ZigTypeBase.badge)
+        get() = zigLocalized(ZigTypeBase.badge)
 }
 
 /**
@@ -357,7 +357,7 @@ object ZigTypographyTokens {
  */
 @Composable
 @ReadOnlyComposable
-fun redLocalized(style: TextStyle): TextStyle = style.copy(fontFamily = LocalAppFontFamily.current)
+fun zigLocalized(style: TextStyle): TextStyle = style.copy(fontFamily = LocalAppFontFamily.current)
 
 /**
  * Accessor for typography styles compatible with both Material 3 and custom ZIG styles. These
@@ -367,61 +367,61 @@ object ZigTypography {
     val displayLarge: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.displayLarge)
+        get() = zigLocalized(Typography.displayLarge)
     val displayMedium: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.displayMedium)
+        get() = zigLocalized(Typography.displayMedium)
     val displaySmall: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.displaySmall)
+        get() = zigLocalized(Typography.displaySmall)
     val headlineLarge: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.headlineLarge)
+        get() = zigLocalized(Typography.headlineLarge)
     val headlineMedium: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.headlineMedium)
+        get() = zigLocalized(Typography.headlineMedium)
     val headlineSmall: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.headlineSmall)
+        get() = zigLocalized(Typography.headlineSmall)
     val titleLarge: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.titleLarge)
+        get() = zigLocalized(Typography.titleLarge)
     val titleMedium: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.titleMedium)
+        get() = zigLocalized(Typography.titleMedium)
     val titleSmall: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.titleSmall)
+        get() = zigLocalized(Typography.titleSmall)
     val bodyLarge: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.bodyLarge)
+        get() = zigLocalized(Typography.bodyLarge)
     val bodyMedium: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.bodyMedium)
+        get() = zigLocalized(Typography.bodyMedium)
     val bodySmall: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.bodySmall)
+        get() = zigLocalized(Typography.bodySmall)
     val labelLarge: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.labelLarge)
+        get() = zigLocalized(Typography.labelLarge)
     val labelMedium: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.labelMedium)
+        get() = zigLocalized(Typography.labelMedium)
     val labelSmall: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = redLocalized(Typography.labelSmall)
+        get() = zigLocalized(Typography.labelSmall)
 }

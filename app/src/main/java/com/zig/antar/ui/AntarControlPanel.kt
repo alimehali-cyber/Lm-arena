@@ -93,16 +93,16 @@ internal fun rememberAntarChromeTokens(
     uiStyle: AppUiStyle,
     themeMode: ThemeMode
 ): AntarChromeTokens {
-    val redColors = ZigTheme.colors
+    val zigColors = ZigTheme.colors
     val spatial = SpatialTheme.palette
     val aether = AetherTheme.palette
-    return remember(uiStyle, themeMode, redColors, spatial, aether) {
+    return remember(uiStyle, themeMode, zigColors, spatial, aether) {
         when (uiStyle) {
             AppUiStyle.AETHER -> AntarChromeTokens(
                 sheetShape = squircleShape(36.dp),
                 cardShape = squircleShape(24.dp),
                 chipShape = squircleShape(ZigCornerRadius.pill),
-                surfaceColor = redColors.surfaceElevated,
+                surfaceColor = zigColors.surfaceElevated,
                 borderColor = aether.specularRimStart,
                 accentColor = aether.crimsonGlow,
                 accentSubtleColor = aether.crimsonGlow.copy(alpha = if (aether.isDark) 0.24f else 0.14f),
@@ -112,7 +112,7 @@ internal fun rememberAntarChromeTokens(
                 sheetShape = squircleShape(28.dp),
                 cardShape = squircleShape(18.dp),
                 chipShape = squircleShape(ZigCornerRadius.pill),
-                surfaceColor = redColors.surfaceElevated,
+                surfaceColor = zigColors.surfaceElevated,
                 borderColor = spatial.rimSideBorder,
                 accentColor = spatial.accentInk,
                 accentSubtleColor = spatial.neonGlow.copy(alpha = if (spatial.isDark) 0.24f else 0.16f),
@@ -122,11 +122,11 @@ internal fun rememberAntarChromeTokens(
                 sheetShape = squircleShape(28.dp),
                 cardShape = squircleShape(16.dp),
                 chipShape = squircleShape(ZigCornerRadius.pill),
-                surfaceColor = redColors.surfaceElevated,
-                borderColor = redColors.border,
-                accentColor = redColors.accentZig,
-                accentSubtleColor = redColors.accentZigSubtle,
-                signalDotColor = redColors.accentGold
+                surfaceColor = zigColors.surfaceElevated,
+                borderColor = zigColors.border,
+                accentColor = zigColors.accentZig,
+                accentSubtleColor = zigColors.accentZigSubtle,
+                signalDotColor = zigColors.accentGold
             )
         }
     }

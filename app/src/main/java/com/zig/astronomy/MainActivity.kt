@@ -94,7 +94,7 @@ import com.zig.astronomy.ui.monuments.MonumentId
 import com.zig.astronomy.ui.monuments.MonumentScreen
 import com.zig.astronomy.ui.splash.SplashArtLoader
 import com.zig.astronomy.ui.screens.*
-import com.zig.astronomy.ui.theme.REDTheme
+import com.zig.astronomy.ui.theme.ZigTheme
 import com.zig.astronomy.ui.theme.ZigSpacing
 import com.zig.astronomy.util.LocaleHelper
 
@@ -263,7 +263,7 @@ class MainActivity : ComponentActivity() {
                 ).altitudeDeg
             }
 
-            REDTheme(
+            ZigTheme(
                 themeMode = uiState.themeMode,
                 sunAltitudeDeg = sunAltitudeDeg,
                 userLatitude = uiState.userLocation.latitude,

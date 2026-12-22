@@ -9066,7 +9066,7 @@ import com.zig.astronomy.ui.components.ObjectDetailModal
 import com.zig.astronomy.ui.components.SafeAppLogo
 import com.zig.astronomy.ui.components.SettingsDialog
 import com.zig.astronomy.ui.screens.*
-import com.zig.astronomy.ui.theme.REDTheme
+import com.zig.astronomy.ui.theme.ZigTheme
 import com.zig.astronomy.util.LocaleHelper
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -9155,7 +9155,7 @@ class MainActivity : ComponentActivity() {
                 ).altitudeDeg
             }
 
-            REDTheme(
+            ZigTheme(
                 themeMode = uiState.themeMode,
                 sunAltitudeDeg = sunAltitudeDeg,
                 userLatitude = uiState.userLocation.latitude,

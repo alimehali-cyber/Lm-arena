@@ -142,26 +142,26 @@ class AetherUiTest {
         val skyIdx = home.indexOf("item(key = \"aether_sky_hero\")")
         val tonightHeaderIdx = home.indexOf("item(key = \"aether_tonight_header\")")
         val tonightCardIdx = home.indexOf("item(key = \"aether_tonight_card\")")
-        val redCardIdx = home.indexOf("item(key = \"aether_hero_jewel_card\")")
+        val heroJewelCardIdx = home.indexOf("item(key = \"aether_hero_jewel_card\")")
         val lensesIdx = home.indexOf("item(key = \"aether_moon_eclipse_lenses\")")
         assertTrue(
             "What's Up Tonight must sit directly beneath the sky canvas, above the clear red card and Moon/Eclipse cards",
             skyIdx in 0 until tonightHeaderIdx &&
                 tonightHeaderIdx < tonightCardIdx &&
-                tonightCardIdx < redCardIdx &&
-                redCardIdx < lensesIdx
+                tonightCardIdx < heroJewelCardIdx &&
+                heroJewelCardIdx < lensesIdx
         )
 
         // The big red hero card must remain completely clear (zero text, counters, waveforms, or steppers on it)
-        val redFnStart = home.indexOf("private fun AetherFramelessSkyTelemetryCard(")
+        val telemetryFnStart = home.indexOf("private fun AetherFramelessSkyTelemetryCard(")
         val moonFnStart = home.indexOf("private fun AetherLunarOpticalCard(")
-        assertTrue(redFnStart in 0 until moonFnStart)
-        val redFnBody = home.substring(redFnStart, moonFnStart)
-        assertTrue(redFnBody.contains("jewelTone = AetherJewelTone.CRIMSON"))
-        assertFalse(redFnBody.contains("Text("))
-        assertFalse(redFnBody.contains("AetherRollingDotMatrixCounter("))
-        assertFalse(redFnBody.contains("AetherOscilloscopeWaveformCanvas("))
-        assertFalse(redFnBody.contains("AetherMicroStepper("))
+        assertTrue(telemetryFnStart in 0 until moonFnStart)
+        val telemetryFnBody = home.substring(telemetryFnStart, moonFnStart)
+        assertTrue(telemetryFnBody.contains("jewelTone = AetherJewelTone.CRIMSON"))
+        assertFalse(telemetryFnBody.contains("Text("))
+        assertFalse(telemetryFnBody.contains("AetherRollingDotMatrixCounter("))
+        assertFalse(telemetryFnBody.contains("AetherOscilloscopeWaveformCanvas("))
+        assertFalse(telemetryFnBody.contains("AetherMicroStepper("))
 
         assertTrue(satellites.contains("SatellitesStage("))
         assertTrue(satellites.contains("SatSkin.AETHER"))

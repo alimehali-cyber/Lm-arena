@@ -23,7 +23,7 @@ Files in this directory are reproduced verbatim from the upstream projects they 
 | `res/font/vazirmatn_bold.ttf` | 123,036 | `f635fdbea28f265de395ba83b4b1570dcf2f58d13c65469e61903b1c2d2ae723` |
 
 They are applied in `ui/theme/Type.kt` (`VazirmatnFontFamily`) and switched on per locale in
-`ui/theme/Theme.kt` (`REDTheme(isPersian = ...)`).
+`ui/theme/Theme.kt` (`ZigTheme(isPersian = ...)`).
 
 ## AR sky (Compass/AR screen) — data and imagery
 

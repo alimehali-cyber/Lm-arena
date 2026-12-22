@@ -319,7 +319,7 @@ fun createDynamicSkyColorScheme(sunAltitudeDeg: Double): androidx.compose.materi
 }
 
 @Composable
-fun REDTheme(
+fun ZigTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
     sunAltitudeDeg: Double = -20.0,
     userLatitude: Double = 30.1141,
@@ -338,7 +338,7 @@ fun REDTheme(
         ThemeMode.WINE -> WineSpaceColorScheme
     }
 
-    val redColorTokens = when (themeMode) {
+    val zigColorTokens = when (themeMode) {
         ThemeMode.LIGHT -> ZigLightColorTokens
         ThemeMode.DARK -> ZigDarkColorTokens.copy(
             background = Color.Black,
@@ -356,7 +356,7 @@ fun REDTheme(
 
     // Every token set goes through the contrast repair, so no theme — bundled or dynamic — can hand a
     // call site text or accent ink that dies on the surface it is drawn on.
-    val readableColorTokens = withReadableInk(redColorTokens)
+    val readableColorTokens = withReadableInk(zigColorTokens)
 
     // Material's ink roles are aligned with those tokens: screens exist that put `colorScheme.onSurface`
     // text on `ZigTheme.colors` surfaces (and the reverse), so the two palettes must agree on what ink is.
@@ -375,7 +375,7 @@ fun REDTheme(
     //    properties it sets itself, so the ZIG tokens in Type.kt deliberately leave fontFamily unset).
     //  * LocalAppFontFamily -> text measured straight onto a Canvas, which never merges that ambient
     //    style (CompassARScreen / ISSScreen labels).
-    val appFontFamily = redFontFamily(isPersian)
+    val appFontFamily = zigFontFamily(isPersian)
 
     CompositionLocalProvider(
         LocalCelestialLighting provides celestialLighting,
@@ -387,7 +387,7 @@ fun REDTheme(
     ) {
         MaterialTheme(
             colorScheme = readableMaterialScheme,
-            typography = redTypographyFor(isPersian),
+            typography = zigTypographyFor(isPersian),
             // Every Material surface that reads MaterialTheme.shapes — Card, AlertDialog, bottom
             // sheets, text fields, menus, chips — inherits the app's squircle corners from here
             // instead of Material's circular-arc defaults, so there is one corner geometry in the

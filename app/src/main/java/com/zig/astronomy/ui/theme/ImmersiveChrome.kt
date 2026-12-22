@@ -92,7 +92,7 @@ import com.zig.astronomy.domain.AppUiStyle
 /**
  * The interface design language in force, as a composition local.
  *
- * Provided once by [REDTheme]'s owner (MainActivity) so that a screen which is not one of the three
+ * Provided once by [ZigTheme]'s owner (MainActivity) so that a screen which is not one of the three
  * style-native screens — the AR sky, the sandbox, a modal — can still know which language the user
  * picked, for the few decisions that are geometry rather than colour (see [ChromeTokens]).
  */

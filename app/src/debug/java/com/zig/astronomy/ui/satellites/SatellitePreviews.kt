@@ -53,7 +53,7 @@ import com.zig.astronomy.ui.screens.SatelliteDetailContent
 import com.zig.astronomy.ui.spatial.SpatialFloatingNavBar
 import com.zig.astronomy.ui.spatial.SpatialSettingsBubble
 import com.zig.astronomy.ui.spatial.SpatialThemeProvider
-import com.zig.astronomy.ui.theme.REDTheme
+import com.zig.astronomy.ui.theme.ZigTheme
 import com.zig.astronomy.ui.theme.ZigSpacing
 import java.util.Calendar
 import java.util.TimeZone
@@ -142,7 +142,7 @@ internal fun SatPreview(theme: ThemeMode, panel: SatPanel = SatPanel.None, detai
         listOf(samplePass(134, 68.0, 78), samplePass(229, 39.0, 65), samplePass(1440, 52.0, 73), samplePass(2880, 40.0, 58))
             .map { SatPassUi(passKey(live.satellite, it), live.satellite, shortNameOf(live.satellite, fa), it, SatNights.nightKey(it.startTimeMs, tz), null, false) }
     }
-    REDTheme(themeMode = theme, isPersian = fa, timestampMs = now) {
+    ZigTheme(themeMode = theme, isPersian = fa, timestampMs = now) {
         SpatialThemeProvider(enabled = skin == SatSkin.SPATIAL, themeMode = theme) {
             AetherThemeProvider(enabled = skin == SatSkin.AETHER, themeMode = theme) {
                 CompositionLocalProvider(LocalLayoutDirection provides if (fa) LayoutDirection.Rtl else LayoutDirection.Ltr,

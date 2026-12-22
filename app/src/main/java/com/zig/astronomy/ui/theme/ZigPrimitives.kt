@@ -333,13 +333,13 @@ fun ZigSlider(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow
         ),
-        label = "redSliderThumbSize"
+        label = "zigSliderThumbSize"
     )
 
     val thumbElevation by animateDpAsState(
         targetValue = if (isInteracting && enabled) 4.dp else 2.dp,
         animationSpec = tween(150),
-        label = "redSliderThumbElevation"
+        label = "zigSliderThumbElevation"
     )
 
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -472,7 +472,7 @@ fun ZigRangeSlider(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow
         ),
-        label = "redRangeSliderStartThumbSize"
+        label = "zigRangeSliderStartThumbSize"
     )
 
     val endThumbSize by animateDpAsState(
@@ -481,7 +481,7 @@ fun ZigRangeSlider(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow
         ),
-        label = "redRangeSliderEndThumbSize"
+        label = "zigRangeSliderEndThumbSize"
     )
 
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl

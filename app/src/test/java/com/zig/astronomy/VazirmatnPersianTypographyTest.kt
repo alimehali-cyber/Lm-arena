@@ -4,8 +4,8 @@ import androidx.compose.ui.text.font.FontFamily
 import com.zig.astronomy.ui.theme.EstedadFontFamily
 import com.zig.astronomy.ui.theme.IranSans
 import com.zig.astronomy.ui.theme.VazirmatnFontFamily
-import com.zig.astronomy.ui.theme.redFontFamily
-import com.zig.astronomy.ui.theme.redTypographyFor
+import com.zig.astronomy.ui.theme.zigFontFamily
+import com.zig.astronomy.ui.theme.zigTypographyFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
@@ -30,14 +30,14 @@ class VazirmatnPersianTypographyTest {
 
     @Test
     fun persianPicksVazirmatnAndEnglishPicksThePlatformFace() {
-        assertSame(VazirmatnFontFamily, redFontFamily(isPersian = true))
-        assertSame(FontFamily.Default, redFontFamily(isPersian = false))
+        assertSame(VazirmatnFontFamily, zigFontFamily(isPersian = true))
+        assertSame(FontFamily.Default, zigFontFamily(isPersian = false))
         assertNotSame("Vazirmatn must be the real bundled family, not the platform default", FontFamily.Default, VazirmatnFontFamily)
     }
 
     @Test
     fun persianScaleCarriesVazirmatnOnEveryMaterialStyle() {
-        val styles = redTypographyFor(isPersian = true).allMaterialStyles()
+        val styles = zigTypographyFor(isPersian = true).allMaterialStyles()
         assertEquals("Material 3 defines 15 text styles", 15, styles.size)
         for ((name, style) in styles) {
             assertSame("$name must render in Vazirmatn", VazirmatnFontFamily, style.fontFamily)
@@ -46,7 +46,7 @@ class VazirmatnPersianTypographyTest {
 
     @Test
     fun englishScaleKeepsThePlatformFaceOnEveryMaterialStyle() {
-        val styles = redTypographyFor(isPersian = false).allMaterialStyles()
+        val styles = zigTypographyFor(isPersian = false).allMaterialStyles()
         assertEquals(15, styles.size)
         for ((name, style) in styles) {
             assertSame("$name must stay on the system font", FontFamily.Default, style.fontFamily)
@@ -59,8 +59,8 @@ class VazirmatnPersianTypographyTest {
      */
     @Test
     fun switchingTheLocaleChangesNothingButTheFontFamily() {
-        val latin = redTypographyFor(isPersian = false).allMaterialStyles()
-        val persian = redTypographyFor(isPersian = true).allMaterialStyles()
+        val latin = zigTypographyFor(isPersian = false).allMaterialStyles()
+        val persian = zigTypographyFor(isPersian = true).allMaterialStyles()
         assertEquals(latin.keys, persian.keys)
         for (name in latin.keys) {
             val a = latin.getValue(name)
@@ -81,7 +81,7 @@ class VazirmatnPersianTypographyTest {
      * does not merge a passed style onto the ambient one — and it must not disturb the metrics.
      */
     @Test
-    fun redDesignTokensAreFamilyFreeAndRebaseOnTheThemeFace() {
+    fun zigDesignTokensAreFamilyFreeAndRebaseOnTheThemeFace() {
         val type = readAppSource("ui/theme/Type.kt")
         val bases = type.substring(
             type.indexOf("internal object ZigTypeBase {"),
@@ -105,12 +105,12 @@ class VazirmatnPersianTypographyTest {
         assertEquals(
             "every custom token re-applies the theme face",
             11,
-            Regex("redLocalized\\(ZigTypeBase\\.\\w+\\)").findAll(tokens).count()
+            Regex("zigLocalized\\(ZigTypeBase\\.\\w+\\)").findAll(tokens).count()
         )
         assertEquals(
             "the ZigTypography accessor forwards the face for all 15 Material styles",
             15,
-            Regex("redLocalized\\(Typography\\.\\w+\\)").findAll(accessor).count()
+            Regex("zigLocalized\\(Typography\\.\\w+\\)").findAll(accessor).count()
         )
         assertTrue(
             "metrics are untouched by the sweep",
@@ -290,9 +290,9 @@ class VazirmatnPersianTypographyTest {
     fun theThemeResolvesAndDistributesTheFaceInOnePlace() {
         val theme = readAppSource("ui/theme/Theme.kt")
         assertTrue(
-            "REDTheme must feed the locale face to Material typography, the ambient LocalTextStyle and " +
+            "ZigTheme must feed the locale face to Material typography, the ambient LocalTextStyle and " +
                 "LocalAppFontFamily",
-            theme.contains("redTypographyFor(isPersian)") &&
+            theme.contains("zigTypographyFor(isPersian)") &&
                 theme.contains("LocalAppFontFamily provides appFontFamily") &&
                 theme.contains("LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = appFontFamily)")
         )
